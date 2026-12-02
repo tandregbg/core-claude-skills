@@ -71,12 +71,19 @@ them, owned by us. A row owned by the sender is a routing error — they will ne
 replied again — it is **correspondence**, not content and not a meeting. Content is one-way; the
 test is whether anyone replied.
 
+**`/ops process` does not write a thread: it hands it to `/correspondence`, the only writer of thread
+files (CR-191).** That skill looks for the thread's existing file and appends to it, so the same thread
+dropped twice ends as one file, not two in two folders. Pass the project folder, and `correspondence.path`
+when the config sets it, as the folder proposal; `/correspondence` routes by subject and asks its one
+question. One-way material stays here as `content`. The table and rules below describe the two shapes;
+the correspondence half is carried out by `/correspondence`.
+
 | | content | correspondence |
 |---|---|---|
 | Shape | One-way: a report, a digest, a newsletter | Turns alternate between people |
 | Filename | `YYMMDD-content-<source>-<topic>.md` | `YYMMDD-correspondence-<person>-<topic>.md` |
 | Header | Sender, period, what it measures | **Turns with time and direction**, and whether a decision was reached |
-| Placement | `content.path` in config, else `reports/` | `correspondence.path` in config, else `correspondence/` |
+| Placement | `content.path` in config, else `reports/` | Handed to `/correspondence`; `correspondence.path` in config, else `correspondence/`, is passed as its folder proposal |
 
 **Never write a participant list.** A thread has a sender and recipients *per turn*; flattening
 them claims six people conversed when two did, and loses that a `cc` recipient was informed

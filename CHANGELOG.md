@@ -7,6 +7,23 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.4] - 2026-12-02
+
+**Contract 55.** A two-way thread has one writer: `/correspondence`.
+
+### Changed
+
+- **CR-191 -- `/inbox` and `/ops process` hand a two-way thread to `/correspondence`.** `/inbox` routed
+  a thread to `/ops process`, which filed it under `correspondence.path` or `correspondence/`, while
+  `/correspondence` lets the subject decide the folder and appends to the thread's existing file. `/ops`
+  never looked for that file, so one thread could become two living files in two folders. Now `/inbox`
+  routes threads to `/correspondence`, and `/ops process` hands one there with its project folder (and
+  `correspondence.path`, when set) as the folder proposal. One-way material stays with `/ops` as
+  `content`. `/correspondence`'s own folder and append rules are unchanged.
+- **`ecosystem.yaml`:** the thread file `<folder>/YYMMDD-correspondence-<person>-<topic>.md` is declared
+  in `vault_conventions.per_folder` with `/correspondence` as its only writer, and the skill's registry
+  description says so. Contract 55.
+
 ## [1.99.3] - 2026-12-02
 
 **Contract 54.** One name-resolution order, stated once.

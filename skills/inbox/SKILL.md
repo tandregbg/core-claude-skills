@@ -56,7 +56,7 @@ Accept raw content (pasted text, file path, or inline text), classify it, store 
    | Speaker labels, timestamps, dialogue format | `transcript` | `/transcript` |
    | Org team member names (from ops-config), meeting context | `ops` | `/ops` |
    | **Sender header, no dialogue: a report, newsletter, automated digest, or any mail whose value is its content rather than an exchange** | `content` | `/ops process` (writes a `content` file, **not** a summary — CR-105) |
-   | **A thread: someone wrote, you replied, they replied again** | `correspondence` | `/ops process` (writes a `correspondence` file — CR-080) |
+   | **A thread: someone wrote, you replied, they replied again** | `correspondence` | `/correspondence` (the only writer of thread files; finds and appends to an existing one — CR-191) |
    | "TODO", "remind me", imperative sentences, action items | `task` | `/tasks add` |
    | Short observation, no action context | `note` | None (already saved) |
    | Idea, brainstorm, "what if" | `idea` | Appended to an `_ideas.md` -- see step 6 |

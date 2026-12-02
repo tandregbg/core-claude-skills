@@ -10,6 +10,9 @@ argument-hint: <pasted thread, or path to a file containing it>
 A thread where turns alternate and a decision may be reached in the exchange. The distinguishing
 test is **not the channel but whether anyone replied** (CR-080).
 
+**The only writer of thread files (CR-191).** `/inbox` routes a two-way thread here, and `/ops process`
+hands one here instead of filing it, passing its project folder as the folder proposal.
+
 **Standalone skill** -- works with any vault that has contact or project folders. Reads
 `ops-config` for folder conventions and `strings.filename_keywords.correspondence`.
 

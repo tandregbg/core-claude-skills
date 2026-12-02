@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.4** (2026-12-02) |
 | **Contract** | `ecosystem.yaml` routing: two-way threads route to `/correspondence` |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/inbox/SKILL.md` (routing), `skills/ops/SKILL.md` (process, `correspondence.path`), `ecosystem.yaml` |
