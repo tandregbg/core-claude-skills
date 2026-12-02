@@ -32,7 +32,7 @@ Unified meeting and operations processing, driven by organization config. Replac
 3. **Vault-wide** (CR-011, optional): `<vault-root>/_config/base.yaml`
 4. **Skill defaults:** `~/.claude/skills/ops-config/base.yaml`
 
-First match wins. Vault root is detected by `_inbox/`, `_outbox/`, or `.obsidian/` markers (or `VAULT_ROOT` env). Pre-v1.16.0 fallback `~/.claude/skills/{org}-ops-config/{org}.yaml` still resolves between steps 3 and 4 with a deprecation warning until v1.17.0. See `~/.claude/skills/ops-config/schema.md` for the full schema.
+First match wins. Vault root is detected by `_inbox/`, `_outbox/`, or `.obsidian/` markers (or `VAULT_ROOT` env). A pre-v1.16.0 config skill `~/.claude/skills/{org}-ops-config/{org}.yaml` is a fallback between steps 3 and 4, with a one-time warning; `/ops status` lists every installed one (CR-192). See `~/.claude/skills/ops-config/schema.md` for the full schema.
 
 ## Examples
 

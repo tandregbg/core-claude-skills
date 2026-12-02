@@ -7,6 +7,21 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.5] - 2026-12-02
+
+**Contract 55 (unchanged).** An organisation config skill is a fallback, and the text says so.
+
+### Changed
+
+- **CR-192 -- config skills are a fallback, not removed (ops-base, `/ops`, READMEs).** The text called
+  `*-ops-config` skills deprecated and "removed v1.17.0", while the same text still loaded them as a
+  fallback with a warning, and the 1.17.0 entry is about something else. It now says what is true: the
+  vault `_ops.yaml` is the source, and a config skill is a fallback used only where no `_ops.yaml`
+  matched, with a one-time warning. `/ops status` checked only three example organisation names, so a
+  downstream config skill that had drifted from its vault `_ops.yaml` was never reported; it now lists
+  every installed `*-ops-config` skill and whether a vault `_ops.yaml` exists for it, and offers the
+  fix without applying it. Loading order and the fallback itself are unchanged.
+
 ## [1.99.4] - 2026-12-02
 
 **Contract 55.** A two-way thread has one writer: `/correspondence`.

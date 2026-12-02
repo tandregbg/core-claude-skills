@@ -25,7 +25,7 @@ Domain skills use a layered configuration system for organization-specific setti
 
 First match wins. Later layers provide fallback values.
 
-**Deprecated (v1.16.0, removed v1.17.0):** the previous step "Config skill: `~/.claude/skills/{org}-ops-config/{org}.yaml`" is deprecated. If still present, it acts as a fallback between steps 3 and 4 with a one-time deprecation warning. Migrate by copying the YAML into the matching `<vault>/<org>/_ops.yaml`.
+**Config skills are a fallback (CR-192).** The vault `_ops.yaml` is the source. A `{org}-ops-config` skill (`~/.claude/skills/{org}-ops-config/{org}.yaml`, the pre-CR-011 form) is still loaded as a fallback between steps 3 and 4 -- so only where no project, folder-local or vault-wide config matched, in practice outside a vault -- with a one-time warning per session. Migrate by copying the YAML into the matching `<vault>/<org>/_ops.yaml`; `/ops status` lists every installed config skill and whether that file exists.
 
 ### Config Usage
 
@@ -51,7 +51,7 @@ When processing content, domain skills should:
 
 Organization configs live in the vault folder they describe: `<vault>/<org>/_ops.yaml` (CR-011). The base fallback config `base.yaml` is in `~/.claude/skills/ops-config/`. Optional vault-wide overrides go in `<vault>/_config/base.yaml`.
 
-Pre-CR-011 skill-based configs (`*-ops-config` skills under `~/.claude/skills/`) are deprecated and removed in v1.17.0.
+Pre-CR-011 skill-based configs (`*-ops-config` skills under `~/.claude/skills/`) are a fallback with a warning, not a source (see above). A config skill that has drifted from its vault `_ops.yaml` is not noticed by loading -- only by `/ops status`.
 
 See `~/.claude/skills/ops-config/schema.md` for complete schema definition.
 

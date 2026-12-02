@@ -15,9 +15,9 @@ Configs are resolved in priority order (first match wins):
 3. **Vault-wide** (CR-011, optional): `<vault-root>/_config/base.yaml` if present
 4. **Skill defaults**: `~/.claude/skills/ops-config/base.yaml`
 
-### Deprecated: skill-based configs
+### Skill-based configs are a fallback (CR-192)
 
-The previous chain step "Config skill: `~/.claude/skills/{org}-ops-config/{org}.yaml`" is **deprecated as of v1.16.0**. If a `*-ops-config` skill is still present (`~/.claude/skills/acme-ops-config/`, `bravo-ops-config/`, `delta-ops-config/`), it remains a fallback between step 3 and step 4 with a one-time deprecation warning per session. The fallback is removed entirely in v1.17.0.
+The vault `_ops.yaml` is the source. A `*-ops-config` skill (`~/.claude/skills/{org}-ops-config/{org}.yaml`, the pre-v1.16.0 chain step) is still loaded as a fallback between step 3 and step 4 -- only where no `_ops.yaml` matched, in practice outside a vault -- with a one-time warning per session. It was never removed. `/ops status` lists every installed config skill and whether a vault `_ops.yaml` exists for it.
 
 Migration: copy `<skill>/{org}.yaml` -> `<vault>/<org>/_ops.yaml`. See CHANGELOG `[1.16.0]` `### Migration` for the exact steps.
 

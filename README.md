@@ -1,6 +1,6 @@
 # core-skills
 
-**Version:** 1.99.4
+**Version:** 1.99.5
 
 **[core-skills.doable.services](https://core-skills.doable.services)** — what it is, how a day fits together, install guide and FAQ.
 
@@ -246,7 +246,7 @@ Skills are **organization-agnostic**. They use a layered configuration system (r
 3. **Vault-wide** (`<vault>/_config/base.yaml`, optional) -- overrides shared across all folders
 4. **Base defaults** (`~/.claude/skills/ops-config/base.yaml`) -- fallback values
 
-Pre-v1.16.0 chain (`~/.claude/skills/{org}-ops-config/{org}.yaml`) is deprecated, removed in v1.17.0. See CHANGELOG `[1.16.0]` `### Migration` for one-time migration steps.
+A pre-v1.16.0 config skill (`~/.claude/skills/{org}-ops-config/{org}.yaml`) is a fallback, loaded with a warning only where no `_ops.yaml` matched; the vault `_ops.yaml` is the source, and `/ops status` lists every installed config skill (CR-192). See CHANGELOG `[1.16.0]` `### Migration` for one-time migration steps.
 
 The project's `CLAUDE.md` remains the single source of truth for vault-specific details (folder structure, meeting routing, file naming conventions).
 

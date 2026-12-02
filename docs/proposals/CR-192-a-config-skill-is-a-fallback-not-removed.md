@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.5** (2026-12-02) |
 | **Contract** | No change in loading; wording and `/ops status` reporting |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/ops-base/SKILL.md` (`:27`, `:54`), `skills/ops/SKILL.md` (`:120`, `:153`, `:1793`) |

@@ -124,7 +124,7 @@ Parse the user's input. If the first word is `status`, execute this subcommand i
    - Glob `<vault>/*/_ops.yaml` for org-folder configs
    - Check `<vault>/_config/base.yaml` for vault-wide override
    - Read and parse each config
-   - **Deprecated fallback:** also scan `~/.claude/skills/*-ops-config/` for legacy skill-based configs and emit a one-time deprecation warning per session if any are found (removed in v1.17.0)
+   - **Config skills (CR-192):** also glob `~/.claude/skills/*-ops-config/` -- every installed config skill, whatever its organisation name. Each is a fallback used only where no `_ops.yaml` matched (ops-base, Config Resolution Order), with a one-time warning per session
 
 2. **Detect active config:**
    - Check for project-level `.claude/ops-config.yaml` in current working directory
@@ -157,7 +157,7 @@ Parse the user's input. If the first word is `status`, execute this subcommand i
    - From the detected vault root, scan for stray inbox/outbox directories using the **CR-025 fuzzy matcher** (same as `/ops check` check 9): `_inbox`, `_outbox`, `.inbox`, `.outbox`, any `*inbox*`/`*outbox*` directory, and localized forms (`inkorg*`/`utkorg*`), case-insensitive, skipping `.archive/`/`.transcripts/`/`.handoff/`/`clones/`/`node_modules/`. Anything other than `<vault>/_inbox` and `<vault>/_outbox` is a stray; flag each unless listed in `workflows.sweep.structure_exemptions` (exempt paths get a one-line note with their reason). Exact-name matching is not enough -- real-world strays have appeared as `.inbox` and `_outbox-archive`.
    - For every `<vault>/<folder>/_ops.yaml` found in step 1, the folder is treated as ops-aligned. Confirm each parses as YAML; flag any that don't.
    - List ops-aligned folders that are *missing* an `_ops.yaml` only when CLAUDE.md or `_meta.yaml` in that folder declares `organization` -- otherwise the folder is intentionally not ops-aligned and should be silent.
-   - If `~/.claude/skills/acme-ops-config/`, `~/.claude/skills/bravo-ops-config/`, or `~/.claude/skills/delta-ops-config/` still exists, emit the deprecation warning from step 1 here as a vault-health item too (one-line each, with the `unlink`/`mv` command to fix).
+   - **List every config skill found in step 1** as a vault-health item, one line each: its path, the organisation it names, and whether `<vault>/<org>/_ops.yaml` exists. With the file: the skill is a stale fallback that can drift from it -- offer the `unlink` command. Without it: the skill is the only config for that organisation -- offer to copy its YAML into `<vault>/<org>/_ops.yaml` first. Report only; never removes or copies by itself.
    - If everything is clean, print a single `Vault health: OK` line. Only expand into a warning list when something is non-conforming.
 
 **Output format:** Structured markdown report:
@@ -167,7 +167,7 @@ Parse the user's input. If the first word is `status`, execute this subcommand i
 
 ### Active Config (current directory)
 Organization: Acme
-Config source: ~/.claude/skills/acme-ops-config/acme.yaml
+Config source: <vault>/acme/_ops.yaml
 Project override: none
 
 ### Available Organizations
@@ -211,7 +211,8 @@ When non-conforming, the Vault Health section expands. Examples:
 ### Vault Health
 - Stray `_inbox/` at acme/_inbox -- contract requires exactly one at vault root. Move contents to <vault>/_inbox/ and remove.
 - Missing `_ops.yaml` in <vault>/acme/ -- folder declares `organization: Acme` but has no _ops.yaml. Drop one in or remove the organization declaration.
-- Legacy skill `~/.claude/skills/acme-ops-config/` still present (CR-011, removed in v1.17.0). Run `unlink ~/.claude/skills/acme-ops-config`.
+- Config skill `~/.claude/skills/acme-ops-config/` installed; `<vault>/acme/_ops.yaml` exists, so the skill is a stale fallback that can drift from it (CR-192). Run `unlink ~/.claude/skills/acme-ops-config`.
+- Config skill `~/.claude/skills/bravo-ops-config/` installed; no `<vault>/bravo/_ops.yaml`, so it is the only config for Bravo. Copy its YAML into `<vault>/bravo/_ops.yaml`, then unlink it.
 ```
 
 ---
@@ -1796,7 +1797,7 @@ When `/ops` and `/transcript` both apply, prefer `/ops` -- it is a superset of `
    - Folder-local (CR-011): nearest `<folder>/_ops.yaml` walking up from CWD until vault root
    - Vault-wide (CR-011, optional): `<vault-root>/_config/base.yaml`
    - Skill defaults: `~/.claude/skills/ops-config/base.yaml`
-   - Deprecated fallback (removed v1.17.0): `~/.claude/skills/{org}-ops-config/{org}.yaml`
+   - Fallback with a warning, only where none of the above matched (CR-192): `~/.claude/skills/{org}-ops-config/{org}.yaml`
 3. **Merge layers** -- project overrides folder-local, folder-local overrides vault-wide, vault-wide overrides skill defaults
 
 ### What Config Controls
