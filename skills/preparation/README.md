@@ -25,7 +25,7 @@ Create structured meeting preparation documents from contact history.
 
 ## Output
 
-- File: `YYMMDD-agenda-[context].md` saved in the contact folder (older files: `förberedelse`/`preparation`)
+- File: `YYMMDD-agenda-[context].md` saved in the meeting's folder: the contact folder, or a series folder outside `_contacts/` whose `_meta.yaml` declares `contact:` (older files: `förberedelse`/`preparation`, still read)
 - Optional: CHANGELOG.md entry in the contact folder
 
 ## Document Structure

@@ -110,7 +110,7 @@ Read existing files in the contact folder to build context:
 
 1. **CHANGELOG.md** (if exists) -- scan for recent entries to understand interaction history
 2. **Recent transcripts** -- read the 2-3 most recent `YYMMDD-samtal-*.md`, `YYMMDD-call-*.md`, or other `YYMMDD-*.md` files (sorted by date, newest first). Search for both Swedish and English filename keywords.
-3. **Previous preparations** -- read any existing `YYMMDD-förberedelse-*.md` or `YYMMDD-preparation-*.md` files, especially the most recent one for continuity
+3. **Previous preparations** -- read any existing `YYMMDD-agenda-*.md` files, and `YYMMDD-förberedelse-*.md` or `YYMMDD-preparation-*.md` written before v1.79.0, especially the most recent one for continuity. Look in the meeting's folder (Step 5) and, for a series outside `_contacts/`, in the contact folder too (CR-189)
 4. **Other files** -- note any other relevant documents (project files, notes, etc.)
 5. **Company profile (CR-125)** -- if the contact's company has a `_company/` folder, read its `company` and `positioning` facets as standing context (who they are, what they sell, where they stand) and cite the facet; do not copy text in. Silent when there is none. Never write to it.
 
@@ -251,7 +251,7 @@ Create the file using the template below.
 
 ### Step 5: Save and Report
 
-1. Save to `_contacts/contact-folder/YYMMDD-{keyword}-[context].md` where `{keyword}` is the resolved filename keyword (`förberedelse` for Swedish, `preparation` for English -- see Output Filename section)
+1. Save as `YYMMDD-agenda-[context].md` in **the meeting's folder** (CR-189): the contact folder, or, for a series kept outside `_contacts/`, the folder whose `_meta.yaml` declares `contact:` (Step 1). That is the folder `/transcript` Step 1.5 searches for the agenda. The keyword is `agenda` in every language -- see Output Filename
 2. Offer to update CHANGELOG.md if one exists in the contact folder
 3. Report what was created
 
@@ -519,7 +519,7 @@ Use lowercase with hyphens. Include participants and optionally the main topic i
 If a `CHANGELOG.md` exists in the contact folder, offer to add an entry:
 
 ```markdown
-- **YYMMDD: {strings.changelog.preparation_label} [type] [Contact]** - [ONE sentence describing key topics]. *(förberedelse, keyword1, keyword2, ...)* -> [filename.md]
+- **YYMMDD: {strings.changelog.preparation_label} [type] [Contact]** - [ONE sentence describing key topics]. *(agenda, keyword1, keyword2, ...)* -> [filename.md]
 ```
 
 ---
@@ -586,8 +586,9 @@ Determine the output language **before** generating any content. Check these rul
 
 ### Rules
 
-- When language resolves to **English**: use English strings, English filename keyword (`preparation`), English headings, English content
-- When language resolves to **Swedish**: use Swedish strings, Swedish filename keyword (`förberedelse`), Swedish headings, Swedish content. Swedish text MUST use correct characters (å, ä, ö) -- never substitute
+- When language resolves to **English**: use English strings, English headings, English content
+- When language resolves to **Swedish**: use Swedish strings, Swedish headings, Swedish content. Swedish text MUST use correct characters (å, ä, ö) -- never substitute
+- **The filename keyword** is `agenda` in either language (CR-089)
 - **Technical terms** and **proper nouns** stay as-is regardless of language
 - **Status labels** (IN PROGRESS, TODO, COMPLETE, etc.) stay English regardless of language
 - Bold formatting for questions and action items in either language

@@ -271,8 +271,8 @@ If the project has a CLAUDE.md that defines specific filename patterns (MEETING 
 
 After determining the target folder (from Step 2 context clues or participant detection), check if a preparation file exists for the same contact and date:
 
-- Look for `YYMMDD-förberedelse-*.md` or `YYMMDD-preparation-*.md` in the target folder (where YYMMDD matches the transcript date)
-- Also check for keyword `{strings_sv.filename_keywords.preparation}` and `{strings.filename_keywords.preparation}` to handle both languages
+- Look for `YYMMDD-agenda-*.md` in the target folder (where YYMMDD matches the transcript date); also accept `YYMMDD-förberedelse-*.md` and `YYMMDD-preparation-*.md`, written before v1.79.0 (CR-189)
+- The target folder is the meeting's folder, which is where `/preparation` saves: the contact folder, or a series folder outside `_contacts/` whose `_meta.yaml` declares `contact:`
 
 If found, add a cross-reference line near the top of the summary (after the H1 heading):
 
@@ -789,7 +789,7 @@ Action items extracted from transcripts can be tracked in the central task syste
 
 ## Related: Preparation Documents
 
-Meeting agendas follow the naming convention `YYMMDD-agenda-*.md` in every language (CR-089; older files named `förberedelse`/`preparation` are still found). Use `/preparation <contact>` to create them, or create them conversationally. They are saved to the relevant contact folder inside `_contacts/`.
+Meeting agendas follow the naming convention `YYMMDD-agenda-*.md` in every language (CR-089; older files named `förberedelse`/`preparation` are still found). Use `/preparation <contact>` to create them, or create them conversationally. They are saved in the meeting's folder: the contact folder, or a series folder outside `_contacts/` whose `_meta.yaml` declares `contact:` (CR-189).
 
 ### Meeting lifecycle
 

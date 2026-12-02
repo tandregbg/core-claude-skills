@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.2** (2026-12-02) |
 | **Contract** | No schema change; one file-name keyword, one location rule |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/preparation/SKILL.md` (save path, previous-preparation lookup), `skills/transcript/SKILL.md` (Step 1.5) |

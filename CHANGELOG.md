@@ -7,6 +7,21 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.2] - 2026-12-02
+
+**Contract 53 (unchanged).** The agenda is called agenda everywhere and lives with the meeting.
+
+### Changed
+
+- **CR-189 -- `/preparation` and `/transcript` Step 1.5 use `agenda`, and the agenda lives in the
+  meeting's folder.** Since v1.79.0 (CR-089) the keyword was `agenda`, but `/preparation` still saved
+  as `förberedelse`/`preparation`, looked for previous preparations only under those names, and
+  `/transcript` Step 1.5 did the same -- so every agenda written since v1.79.0 was missed. Writers now
+  use `agenda`; readers accept `agenda` and also the two older keywords. `/preparation` saves in the
+  meeting's folder -- the contact folder, or a series folder outside `_contacts/` whose `_meta.yaml`
+  declares `contact:` (CR-185) -- which is the folder `/transcript` already searches. No file is
+  renamed. Docs only.
+
 ## [1.99.1] - 2026-12-02
 
 **Contract 53 (unchanged).** A task ledger in a contact folder can be written with its scope.
