@@ -4,7 +4,7 @@ Tracking spec for core-skills changes. Each CR is a single markdown file in this
 
 Existing CRs are also tracked in [CHANGELOG.md](../../CHANGELOG.md) as `(CR-NNN)` mentions in the `### Added` / `### Changed` lines once implemented.
 
-Next available CR number: **CR-188**
+Next available CR number: **CR-194**
 
 ---
 
@@ -12,6 +12,12 @@ Next available CR number: **CR-188**
 
 | CR | Area | Priority | Summary |
 |----|------|----------|---------|
+| [CR-193](CR-193-cleanup-after-the-consistency-review.md) | argument-hints, `check-terms.py`, `ecosystem.yaml` lists, `/transcript` insights template, skip lists, proposals index, public text | Low | **Proposed** (2026-12-02) |
+| [CR-192](CR-192-a-config-skill-is-a-fallback-not-removed.md) | ops-base, `/ops` (config-skill fallback wording, `/ops status`) | Medium | **Proposed** (2026-12-02) |
+| [CR-191](CR-191-a-thread-has-one-writer.md) | `/inbox`, `/ops process`, `/correspondence`, `ecosystem.yaml` routing | Medium | **Proposed** (2026-12-02) |
+| [CR-190](CR-190-one-name-resolution-order.md) | `contact-meta-schema.md` Resolution Algorithm, `/ops`, `/transcript` | High | **Proposed** (2026-12-02) |
+| [CR-189](CR-189-the-agenda-is-called-agenda-and-lives-with-the-meeting.md) | `/preparation` (save path, lookup), `/transcript` Step 1.5 | High | **Proposed** (2026-12-02) |
+| [CR-188](CR-188-a-contact-folder-ledger-has-a-scope.md) | `/tasks` (scope list, detection), completes CR-152 | Medium | **Proposed** (2026-12-02) |
 | [CR-187](CR-187-a-file-that-was-used-has-left-ephemeral.md) | `/ops check` check 6, ops-base `.ephemeral/` contract, `/inbox` drop-zone question | Medium | **Proposed** (2026-12-01) |
 | [CR-186](CR-186-an-alias-that-holds-only-under-a-path.md) | `contact-meta-schema.md` (`aliases_within`, Resolution Algorithm), `/transcript`, `/preparation` | Medium | **Implemented v1.99.0, contract 53** (2026-11-28). An alias that holds only under a path: `aliases_within: {"acme/": ["Erik"]}` in a contact's `_meta.yaml`. In one venture a bare first name was one person -- 1,694 bare mentions in three weeks, 6 with the surname -- while elsewhere it was several; a global alias was wrong and no alias left him at zero mentions. Five rules: scoped wins over shared inside its scope, longest prefix wins, a same-prefix tie is nobody's, a fuller name still matches as itself, typed queries are unchanged. Additive |
 | [CR-185](CR-185-a-folder-says-which-contact-it-is-about.md) | `contact-meta-schema.md` (v1.2), `ecosystem.yaml` (`<folder>/_meta.yaml`), CR-180 naming | Medium | **Implemented v1.99.0, contract 53** (2026-11-28). A folder outside `_contacts/` -- a one-to-one series kept under a venture, as CR-182 routes it -- may declare `contact: <contact folder name>` in its `_meta.yaml`. Call cards are named after it (CR-180 already says "named as the contact folder"), person lookup uses it before the folder's own name, and `/preparation` reads the contact folder as the relationship's context. Without it, one card was named after a first name, its person could not be found, and a dated conversation was read as the person's strategy. Additive; one folder, one contact |
