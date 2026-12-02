@@ -57,8 +57,12 @@ class RowOrderPerGroup(unittest.TestCase):
 
     def test_the_two_orders_are_declared_in_the_source(self):
         src = (ROOT / "skills" / "inbox" / "survey.py").read_text(encoding="utf-8")
-        self.assertIn('order = lambda r: (r["_ctx"], r["id"])', src)
-        self.assertIn('order = lambda r: (-(r.get("age_days") or 0), r["id"])', src)
+        # CR-195: the ledger (`source`) breaks a tie before the id, since ids repeat across
+        # ledgers, and `id_key` sorts a text id after the integers instead of raising. For
+        # the inbox's rows, which have no source and integer ids, the order is unchanged.
+        self.assertIn('order = lambda r: (r["_ctx"], r.get("source") or "", id_key(r["id"]))', src)
+        self.assertIn('order = lambda r: (-(r.get("age_days") or 0), r.get("source") or "", '
+                      'id_key(r["id"]))', src)
 
     def test_context_then_id_is_what_the_no_project_key_produces(self):
         rows = [{"_ctx": "husbil", "id": 9}, {"_ctx": "aka", "id": 4},

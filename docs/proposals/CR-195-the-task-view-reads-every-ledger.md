@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.8** (2026-12-02) |
 | **Contract** | `survey.py` input widens; no schema change |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/inbox/survey.py`, `skills/inbox/SKILL.md` (the survey view) |

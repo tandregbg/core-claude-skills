@@ -7,6 +7,29 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.8] - 2026-12-02
+
+**Contract 55 (unchanged).** The task view reads every local ledger, not only the inbox's. `survey.py`'s
+input widens; no schema changes.
+
+### Changed
+
+- **CR-195 -- the task view reads every ledger.** `survey.py --table` also reads every local
+  `<folder>/_tasks.yaml`: the walk skips the contract's `walk_skip` list and every dot-folder, and leaves
+  out a folder whose effective `workflows.task_ledger.mode` is not `local` (nearest declaration wins, up
+  to the vault root). Their open entries join the same venture -> project grouping through the same map;
+  an entry without a `context` takes its ledger's, and an unmapped one is placed by its folder's top level.
+  - **`Källa` cell.** With folder ledgers each row has eight cells, `Källa` naming the folder whose ledger
+    holds it (`_inbox` for the inbox's), so a `Godta` decision is written back to the right file.
+  - **Stale-ledger note.** A ledger whose `last_updated` lags its folder's newest dated file by more than
+    `--stale-days` (30, the `/ops check` class 2 threshold) gets one line under its project heading. A
+    ledger without `last_updated` gets no note; the header counts it.
+  - **`--inbox-only`** prints the view as it was, byte for byte; a vault whose folder ledgers hold no open
+    entry gets that view anyway. The other views still read the inbox ledger only.
+  - Ids are sorted through `id_key`, so a text id among integers no longer raises.
+  - `skills/inbox/SKILL.md` documents the widened view; `tests/test_cr195_every_ledger.py` adds 15 tests,
+    and the CR-173 source assertion on the two row orders is re-derived.
+
 ## [1.99.7] - 2026-12-02
 
 **Contract 55 (unchanged).** `/transcript` learns nine problems that recurred across folders and months in

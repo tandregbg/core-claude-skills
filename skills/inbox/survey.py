@@ -31,6 +31,16 @@ and prints the worksheet either way.
 `--markdown` on its own is a situation report; it is `--table` that makes it the
 audit the operator decides from. Every open entry appears there exactly once --
 a subset under the audit's filename is a regression.
+
+**Every ledger, not only the inbox's (CR-195).** `--table` also reads every local
+`<folder>/_tasks.yaml` in the vault -- the contract's `walk_skip` list and every
+dot-folder skipped, and a folder whose effective `workflows.task_ledger.mode` is
+not `local` left out -- and their open entries join the same venture -> project
+grouping with a `Källa` cell naming the ledger. A ledger whose `last_updated`
+lags its folder's newest dated file by more than `--stale-days` gets one note
+under its project heading. `--inbox-only` prints today's inbox-ledger view, and
+a vault whose folder ledgers hold no open entry gets that same view. The other
+views read the inbox ledger only, as before.
 """
 import argparse
 import json
@@ -449,14 +459,21 @@ def match_project(ctx, projects, ventures=()):
 NOPROJ = "utan projekt"
 
 
-def render_living(vault, sv: dict, states: dict, today: date) -> str:
+def render_living(vault, sv: dict, states: dict, today: date, ledgers=None) -> str:
     """One living view of the ledger: venture, then context, then the entries.
 
     Replaces two documents that covered the same entries in two groupings -- one by
     state, one by venture -- which is duplication, not two views. The venture is the
     operator's primary attribute; the state travels with each row instead of
     deciding the sections.
+
+    `ledgers` (CR-195) is the folder-ledger list from `all_ledgers()`. Given and
+    non-empty, every row gains a `Källa` cell, the header names the folder ledgers,
+    and a stale ledger gets a note under each project heading its rows land in.
+    None or empty is the inbox-only view, byte for byte what it was.
     """
+    wide = bool(ledgers)
+    stale = {g["source"]: g for g in (ledgers or []) if g["stale"]}
     vmap = venture_map(vault)
     projects = portfolio_projects(vault)
     OBJ = {"rutin": "Löpande ansvar", "väntar": "Löpande ansvar (bevakning)", "idé": "Idé",
@@ -470,8 +487,11 @@ def render_living(vault, sv: dict, states: dict, today: date) -> str:
     for st, items in states.items():
         for r in items:
             ctx = re.split(r"\s*·\s*", (r.get("context_full") or "").strip())[0].lower() or "(tomt)"
+            # A folder ledger's entry whose context the map does not know is placed by
+            # its folder's top level, through the same map (CR-195).
+            top = str(r.get("source") or "").split("/")[0].lower()
             rows.append({**r, "_state": st, "_ctx": ctx,
-                         "_v": vmap.get(ctx) or "**?**",
+                         "_v": vmap.get(ctx) or (vmap.get(top) if top else None) or "**?**",
                          "_prop": propose_for(st, r, today)})
     UNSET = ("kontextstyrd", "oklart", "ej-namngiven", "**?**")
     STATE_ORDER = {"Personligt": 1, "kontextstyrd": 2, "oklart": 3, "ej-namngiven": 3}
@@ -486,11 +506,18 @@ def render_living(vault, sv: dict, states: dict, today: date) -> str:
     mv = sv.get("movement") or {}
     moved = mv.get("closed_today", 0) + mv.get("cancelled_today", 0)
     l = sv["ledger"]
-    out = [f"# Uppgifter — levande vy, {sv['today']}", "",
-           "> **Genererad** ur `_inbox/_tasks.yaml`, `_config/verksamhet-karta.yaml` och",
-           "> PORTFÖLJEN. Samma filnamn varje gång: håll den öppen. Kör om med",
-           "> `survey.py --vault \"$VAULT\" --table --markdown`.", "",
-           "**Verksamhet, sedan projekt, sedan posterna.** Kontexten står per rad; tillståndet",
+    if wide:
+        out = [f"# Uppgifter — levande vy, {sv['today']}", "",
+               "> **Genererad** ur `_inbox/_tasks.yaml`, varje lokalt mappregister (`<mapp>/_tasks.yaml`),",
+               "> `_config/verksamhet-karta.yaml` och PORTFÖLJEN. Samma filnamn varje gång: håll den",
+               "> öppen. Kör om med `survey.py --vault \"$VAULT\" --table --markdown`.",
+               "> `Källa` är mappen vars `_tasks.yaml` raden står i: där skrivs beslutet.", ""]
+    else:
+        out = [f"# Uppgifter — levande vy, {sv['today']}", "",
+               "> **Genererad** ur `_inbox/_tasks.yaml`, `_config/verksamhet-karta.yaml` och",
+               "> PORTFÖLJEN. Samma filnamn varje gång: håll den öppen. Kör om med",
+               "> `survey.py --vault \"$VAULT\" --table --markdown`.", ""]
+    out += ["**Verksamhet, sedan projekt, sedan posterna.** Kontexten står per rad; tillståndet",
            "(förfallen, ingen ålder …) följer med raden i stället för att bestämma sektionerna.", ""]
     if moved:
         out += [f"**I dag: {mv.get('closed_today',0)} avbockade, "
@@ -499,7 +526,16 @@ def render_living(vault, sv: dict, states: dict, today: date) -> str:
     for r in rows:
         tally[r["_prop"][0]] = tally.get(r["_prop"][0], 0) + 1
     sure = sum(1 for r in rows if r["_prop"][1])
-    out += [f"**{l['open']} öppna poster.** Förslagen: "
+    if wide:
+        n_f = sum(g["open"] for g in ledgers)
+        unstamped = sum(1 for g in ledgers if not g["last_updated"])
+        out += [f"**{len(rows) - n_f} poster i inkorgens register och {n_f} i {len(ledgers)} "
+                f"mappregister.** {len(stale)} av mappregistren har inte rörts på mer än "
+                f"{sv['stale_days']} dagar medan mappen har rört sig; de har en not under sitt projekt."
+                + (f" {unstamped} saknar `last_updated` och kan inte bedömas." if unstamped else ""),
+                ""]
+    open_n = len(rows) if wide else l['open']
+    out += [f"**{open_n} öppna poster.** Förslagen: "
             + " · ".join(f"**{v} {k}**" for k, v in sorted(tally.items(), key=lambda kv: -kv[1]))
             + f". **{sure}** har signalen i texten (✓), {len(rows)-sure} är gissningar (?).", "",
             "**Godta:** tom = förslaget gäller. Datum (`261027`) · `R` referens · `Ö` avskriv · `S` låt stå.",
@@ -537,15 +573,26 @@ def render_living(vault, sv: dict, states: dict, today: date) -> str:
             ot = {OBJ.get(c, "") for c in ctxs} - {""}
             if len(ot) == 1:
                 out += [f"*{ot.pop()}*", ""]
-            out += ["| # | Kontext | Läge | Uppgift | Förslag | | Godta |",
-                    "|---|---|---|---|---|---|---|"]
+            # CR-195: a ledger that has not moved while its folder has is said once per
+            # project it contributes to, above the rows it holds.
+            for src in sorted({r.get("source") for r in items if r.get("source") in stale}):
+                g = stale[src]
+                out += [f"*`{src}/_tasks.yaml` har inte rörts sedan "
+                        f"{g['last_updated'].strftime('%y%m%d')}; mappen har rört sig "
+                        f"(senaste daterade fil {g['newest'].strftime('%y%m%d')}).*", ""]
+            if wide:
+                out += ["| # | Kontext | Källa | Läge | Uppgift | Förslag | | Godta |",
+                        "|---|---|---|---|---|---|---|---|"]
+            else:
+                out += ["| # | Kontext | Läge | Uppgift | Förslag | | Godta |",
+                        "|---|---|---|---|---|---|---|"]
             # CR-173: in a project group the age is what ranks a row. In an `utan projekt`
             # group the context is the only thing that distinguishes one row from the next,
             # so rows cluster by context and then run in id order (operator, 261105).
             if pr == NOPROJ:
-                order = lambda r: (r["_ctx"], r["id"])
+                order = lambda r: (r["_ctx"], r.get("source") or "", id_key(r["id"]))
             else:
-                order = lambda r: (-(r.get("age_days") or 0), r["id"])
+                order = lambda r: (-(r.get("age_days") or 0), r.get("source") or "", id_key(r["id"]))
             for r in sorted(items, key=order):
                 b, s_, _w = r["_prop"]
                 t = " ".join((r.get("task") or "").split())
@@ -556,7 +603,8 @@ def render_living(vault, sv: dict, states: dict, today: date) -> str:
                 lage = f"{st} {age}".strip()
                 # CR-173: venture and project now sit in the heading two levels up; the
                 # context is what distinguishes one row from the next inside a project.
-                out.append(f"| `#{r['id']}`{pri} | `{r['_ctx']}` | {lage} | {t} | "
+                kalla = f" `{r.get('source') or '_inbox'}` |" if wide else ""
+                out.append(f"| `#{r['id']}`{pri} | `{r['_ctx']}` |{kalla} {lage} | {t} | "
                            f"**{b}** | {'✓' if s_ else '?'} | |")
             out += [""]
     return "\n".join(out)
@@ -612,16 +660,30 @@ def render_undated(sv: dict, detail: dict) -> str:
     return "\n".join(out)
 
 
-def all_open(vault, today):
+def id_key(v):
+    """Sort key for a ledger id: integers in order, then anything else as text.
+
+    Integers sort exactly as before; a ledger with one string id among integers no
+    longer raises, which a sort on the raw value does (CR-195)."""
+    return (0, v, "") if isinstance(v, int) and not isinstance(v, bool) else (1, 0, str(v))
+
+
+def all_open(vault, today, ledger=None, source=None, fallback_context=None):
     """Every open ledger entry, bucketed by the state it is actually in.
 
     `undated_detail` covered only the entries with neither date nor age -- the
     hardest group, but 129 of 292. A sweep of the register needs all of them, and
     the proposal differs by state: an overdue entry needs a new date or a reason,
     a dateless one needs a date or a different home.
+
+    `ledger` defaults to the inbox's. For a folder ledger (CR-195), `source` is the
+    folder relative to the vault -- it goes into every row as `source` and becomes
+    the `Källa` cell -- and `fallback_context` stands in for an entry with no
+    `context` of its own (the ledger's `context:`, else the folder).
     """
     import yaml, os, sys as _s
-    led = yaml.safe_load((vault / "_inbox" / "_tasks.yaml").read_text(encoding="utf-8"))
+    path = ledger or (vault / "_inbox" / "_tasks.yaml")
+    led = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     try:
         _s.path.insert(0, os.path.expanduser("~/repos/vault-tools/todoist-task-pipeline"))
         import task_status
@@ -629,7 +691,9 @@ def all_open(vault, today):
         task_status = None
     states = {"FÖRFALLNA": [], "DATERADE FRAMÅT": [], "ODATERADE MED PRIO": [],
               "ODATERADE": [], "UTAN DATUM OCH UTAN ÅLDER": []}
-    for t in led.get("tasks", []):
+    for t in (led.get("tasks") if isinstance(led, dict) else None) or []:
+        if source is not None and (not isinstance(t, dict) or "id" not in t):
+            continue                      # a folder ledger's malformed entry is not the inbox's to report
         if not is_open_task(t, task_status):
             continue
         d = as_date(t.get("due"))
@@ -638,6 +702,10 @@ def all_open(vault, today):
                "due": t.get("due"), "created": t.get("created"),
                "recurring": bool(t.get("recurring")),
                "age_days": (today - d).days if d and d < today else None}
+        if source is not None:
+            row["context_full"] = t.get("context") or fallback_context
+            row["notes"] = t.get("notes") if isinstance(t.get("notes"), list) else []
+            row["source"] = source
         if d and d < today:
             states["FÖRFALLNA"].append(row)
         elif d:
@@ -649,8 +717,134 @@ def all_open(vault, today):
         else:
             states["ODATERADE"].append(row)
     for k in states:
-        states[k].sort(key=lambda r: (-(r["age_days"] or 0), r["id"]))
+        states[k].sort(key=lambda r: (-(r["age_days"] or 0), id_key(r["id"])))
     return {k: v for k, v in states.items() if v}
+
+
+# --- Every ledger (CR-195) ------------------------------------------------------
+# The review surface is built from this script, and a vault's rule is that tasks are
+# reviewed there and nowhere else. Built from the inbox ledger alone, it could not
+# show a folder ledger at all -- 15 of them with open entries untouched for 30 to
+# 270 days on the measured vault, one with 42 open.
+
+# The config chain a folder's `workflows.task_ledger` is read from, nearest first --
+# the same files `ops-config/profiles.py` walks.
+LEDGER_CHAIN = (Path(".claude") / "ops-config.yaml", Path("_ops.yaml"),
+                Path("_config") / "base.yaml")
+
+
+def _walk_skip():
+    """The contract's walk_skip module, or None when it cannot be imported."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ops-base"))
+        import walk_skip
+        return walk_skip
+    except Exception:
+        return None
+
+
+def _skipped(name, vault, ws):
+    if name.startswith("."):
+        return True                       # a dot-folder is unreachable by scanners (CR-038)
+    return bool(ws and ws.skip(name, vault))
+
+
+def ledger_mode(vault, folder):
+    """The effective `workflows.task_ledger.mode` for a folder: nearest declaration wins.
+
+    Walked from the folder up to the vault root, never above it; absent everywhere
+    means `local` (CR-040)."""
+    import yaml
+    vault = Path(vault).resolve()
+    for d in [Path(folder).resolve(), *Path(folder).resolve().parents]:
+        for name in LEDGER_CHAIN:
+            f = d / name
+            if not f.is_file():
+                continue
+            try:
+                doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            tl = ((doc.get("workflows") or {}).get("task_ledger") if isinstance(doc, dict) else None)
+            if isinstance(tl, dict) and tl.get("mode"):
+                return str(tl["mode"]).strip().lower()
+        if d == vault:
+            break
+    return "local"
+
+
+def folder_ledgers(vault):
+    """Every local `_tasks.yaml` except the inbox's, as paths, in walk order."""
+    vault = Path(vault).resolve()
+    ws = _walk_skip()
+    out = []
+    for dp, dn, fn in os.walk(vault):
+        dn[:] = sorted(d for d in dn if not _skipped(d, vault, ws))
+        here = Path(dp)
+        if here == vault / "_inbox" or "_tasks.yaml" not in fn:
+            continue
+        if ledger_mode(vault, here) == "local":
+            out.append(here / "_tasks.yaml")
+    return out
+
+
+def newest_dated(folder, vault, today):
+    """The newest `YYMMDD-` file in a folder and below it, not past today.
+
+    A subfolder with a ledger of its own is that ledger's activity and is not
+    entered; skipped folders are skipped here too."""
+    ws = _walk_skip()
+    best = None
+    for dp, dn, fn in os.walk(folder):
+        dn[:] = [d for d in dn if not _skipped(d, vault, ws)
+                 and not (Path(dp) / d / "_tasks.yaml").is_file()]
+        for f in fn:
+            d = as_date(f) if DATE.match(f) and f[6:7] == "-" else None
+            if d and d <= today and (best is None or d > best):
+                best = d
+    return best
+
+
+def all_ledgers(vault, today, stale_days=30):
+    """(states, ledgers): the inbox's open entries plus every folder ledger's.
+
+    `ledgers` holds one record per folder ledger that has open entries: its source
+    (the folder, relative to the vault), the open count, `last_updated`, the newest
+    dated file in the folder, and whether the ledger is stale -- it lags that file
+    by more than `stale_days`, the threshold of `/ops check` class 2. A ledger with
+    no `last_updated` cannot be measured: it is never called stale, and the header
+    counts it instead."""
+    import yaml
+    vault = Path(vault).resolve()
+    states = all_open(vault, today)
+    ledgers = []
+    for path in folder_ledgers(vault):
+        folder = path.parent
+        src = str(folder.relative_to(vault))
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue                       # an unreadable ledger is /ops check's finding
+        if not isinstance(doc, dict):
+            continue
+        ctx = str(doc.get("context") or "").strip() or src
+        got = all_open(vault, today, ledger=path, source=src, fallback_context=ctx)
+        n = sum(len(v) for v in got.values())
+        if not n:
+            continue
+        last = as_date(doc.get("last_updated"))
+        newest = newest_dated(folder, vault, today)
+        stale = bool(newest and last and (newest - last).days > stale_days)
+        ledgers.append({"source": src, "open": n, "last_updated": last, "newest": newest,
+                        "stale": stale})
+        for k, rows in got.items():
+            states.setdefault(k, []).extend(rows)
+    order = {k: i for i, k in enumerate(("FÖRFALLNA", "DATERADE FRAMÅT", "ODATERADE MED PRIO",
+                                          "ODATERADE", "UTAN DATUM OCH UTAN ÅLDER"))}
+    for k in states:
+        states[k].sort(key=lambda r: (-(r["age_days"] or 0), r.get("source") or "",
+                                      id_key(r["id"])))
+    return {k: states[k] for k in sorted(states, key=lambda k: order.get(k, 99))}, ledgers
 
 
 def ctx_of(row):
@@ -776,6 +970,9 @@ def main(argv=None) -> int:
                     help="every open entry as one row each, with a proposed bucket")
     ap.add_argument("--undated", action="store_true",
                     help="the full working list of entries with neither date nor age")
+    ap.add_argument("--inbox-only", action="store_true",
+                    # CR-195: --table reads every local ledger; this keeps the inbox's alone.
+                    help="with --table: the inbox ledger only, as before CR-195")
     a = ap.parse_args(argv)
     root = Path(a.vault or os.environ.get("VAULT_ROOT") or ".").expanduser().resolve()
     if not (root / "_inbox").is_dir():
@@ -788,8 +985,14 @@ def main(argv=None) -> int:
         print(render_migration(root, today, states))
         return 0
     if a.table:
-        states = all_open(root, today)
-        print(render_living(root, sv, states, today) if a.markdown
+        ledgers = None
+        if a.inbox_only:
+            states = all_open(root, today)
+        else:
+            states, ledgers = all_ledgers(root, today, a.stale_days)
+            if not ledgers:                # no folder ledger has an open entry: the inbox view
+                states = all_open(root, today)
+        print(render_living(root, sv, states, today, ledgers) if a.markdown
               else json.dumps(states, ensure_ascii=False, indent=2))
         return 0
     if a.undated:

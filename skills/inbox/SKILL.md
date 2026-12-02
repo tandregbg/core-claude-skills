@@ -274,8 +274,8 @@ regression.** The audit's claim is completeness; a document that shows some of
 the open entries under the audit's filename reads as reasonable unless the row
 count is checked against the ledger, which nobody does.
 
-**Relationship to the triage doc.** Both render `_inbox/_tasks.yaml`, and they
-are not duplicates. The triage document -- whatever the vault calls it, declared
+**Relationship to the triage doc.** Both render `_inbox/_tasks.yaml` (the audit
+reads every local folder ledger besides, CR-195), and they are not duplicates. The triage document -- whatever the vault calls it, declared
 as `view_files.triage` (CR-171) -- answers *what do I do now* and is
 deliberately cut to the dated and the prioritised; this audit answers *what is
 there* and is complete. Drop either and the other does not cover it -- the
@@ -293,10 +293,23 @@ wins over the default.**
 | *(no flag)* | JSON: the register, the ledger and the folder reconciled three ways |
 | `--markdown` | The same reconciliation as prose -- the situation half of an audit |
 | `--table` | The same per-state buckets as JSON, keyed by state name. Not operator-facing |
-| `--table --markdown` | **The operator-facing task audit.** Every open entry, one row each, with a proposed bucket and an empty `Godta` column |
+| `--table --markdown` | **The operator-facing task audit.** Every open entry, one row each, with a proposed bucket and an empty `Godta` column -- from the inbox ledger **and every local folder ledger** (CR-195) |
+| `--table --inbox-only` | The same view from the inbox ledger alone, byte for byte what `--table` printed before CR-195 (with `--markdown` or as JSON) |
 | `--undated` | JSON: only the entries with neither date nor age, keyed by context |
 | `--undated --markdown` | The working list of those entries -- one heading each, with three tick-boxes (`GÖRA` / `REFERENS` / `ÖVERSPELAD`) to write in |
 | `--migration` | The context -> venture worksheet, venture column first. A map of the context *values*, not of the entries |
+
+**Every ledger (CR-195).** `--table` reads the inbox ledger and every local
+`<folder>/_tasks.yaml`: the walk skips the contract's `walk_skip` list and every
+dot-folder, and leaves out a folder whose effective `workflows.task_ledger.mode`
+(nearest declaration in `.claude/ops-config.yaml`, `_ops.yaml` or
+`_config/base.yaml`, up to the vault root) is not `local`. Their open entries join
+the same venture -> project grouping through the same map; an entry with no
+`context` of its own takes its ledger's `context:`, and one whose context the map
+does not know is placed by its folder's top level. When no folder ledger has an
+open entry the view is the inbox-only one, unchanged. The other views read the
+inbox ledger only. A review surface that cannot show a folder ledger leaves that
+ledger with no review at all, since tasks are reviewed here and nowhere else.
 
 `--markdown` alone is the situation half; it is `--table` that makes it the
 audit. `--table` and `--undated` without `--markdown` print JSON -- but
@@ -312,11 +325,12 @@ asymmetry is in the code and reads as an oversight from the other three views.
 | Filename | The script prints to stdout. The operator redirects it to a **stable filename** under `_inbox/`, declared as `view_files.tasks_view` in the config chain and never spelled in this suite (CR-171) -- it is meant to stay open, not to accumulate dated copies. The header says so and repeats the command that regenerates it |
 | Grouping | **Three levels (CR-173):** `## <Verksamhet> -- N poster`, then `### <Verksamhet> · **<Projekt>** -- N poster`, then the rows. A group with no project is headed `### <Verksamhet> · utan projekt` -- **written out, so an unmapped group is visibly a group with no project rather than a rendering gap.** Unmapped contexts gather under `## Utan post i kartan`. The context moved into the row; it is listed in the group's intro line when a group holds more than one. Ordering is **project groups largest first**, with `utan projekt` last whatever its size -- a named project is what the reader is looking for. **Row order differs by group (CR-173):** inside a named project, oldest first, since the age is what ranks the work; inside `utan projekt`, **by context and then by id**, since the context is the only thing that tells one row from the next there |
 | States | The five states are unchanged and each entry is still in exactly one, but **a state is no longer a section** (CR-162). It travels with the row in `Läge`: `förfallen`, `prio utan datum`, `ingen ålder`, `odaterad`, `framåt YYMMDD` |
-| Row | Seven cells: `# \| Kontext \| Läge \| Uppgift \| Förslag \| \| Godta` (CR-173; was eight with `Verksamhet` and `Projekt`, CR-162). **The signal column's header cell is empty** -- the `✓`/`?` mark appears in the body, not the header. Venture and project now sit in the heading two levels up, and the context is what distinguishes one row from the next inside a project. The `Uppgift` cell is **truncated to 70 characters** at a word boundary, with an ellipsis. The `Kontext` cell carries **the context verbatim** in backticks, even when the map knows neither a venture nor a project for it -- CR-173 removed the two dashes that stood there when the map missed |
+| Row | Seven cells: `# \| Kontext \| Läge \| Uppgift \| Förslag \| \| Godta` (CR-173; was eight with `Verksamhet` and `Projekt`, CR-162). **With folder ledgers, eight** (CR-195): `# \| Kontext \| Källa \| Läge \| Uppgift \| Förslag \| \| Godta`, where `Källa` is the folder whose `_tasks.yaml` holds the row (`_inbox` for the inbox's), so a `Godta` decision is written back to the right file; ids repeat across ledgers and `Källa` is what tells them apart. **The signal column's header cell is empty** -- the `✓`/`?` mark appears in the body, not the header. Venture and project now sit in the heading two levels up, and the context is what distinguishes one row from the next inside a project. The `Uppgift` cell is **truncated to 70 characters** at a word boundary, with an ellipsis. The `Kontext` cell carries **the context verbatim** in backticks, even when the map knows neither a venture nor a project for it -- CR-173 removed the two dashes that stood there when the map missed |
 | A forward-dated entry | **Carries a `Godta` cell like any other** (CR-162). It was previously a three-cell row in a flat `DATERADE FRAMÅT` section with nothing to decide; that section no longer exists, so the exception has nothing to attach to, and the entry is decidable -- its date can be wrong. Its `Läge` reads `framåt YYMMDD` and its proposal is `LÅT STÅ` |
 | `Läge` (was `Ålder`) | **The state word, and an age only where there is one** (CR-162): `förfallen 20 d` for an overdue entry, and the bare word (`odaterad`, `ingen ålder`, `prio utan datum`) for every other state -- never a dash, which is what the old `Ålder` column printed. `age_days` is set only when the due date has passed, so the undated states carry no age. The code falls back to the due date when the age is falsy; for a well-formed `due` that entry is never in an undated state, so **the operator sees no date here** -- with one exception: a `due` the date parser cannot read (not `YYMMDD`, or outside the calendar) leaves `age_days` unset and the raw value is printed in this column. A date in this cell therefore means the entry's `due` is malformed |
-| Coverage | **Every open entry appears exactly once.** The count in the header is the ledger's own open count. A subset is a different document and must say so in its own name |
+| Coverage | **Every open entry appears exactly once.** The count in the header is the ledger's own open count -- with folder ledgers, the sum over every ledger read, split in one line into the inbox's and the folder ledgers' (CR-195). A subset is a different document and must say so in its own name |
 | Header | A movement line (what closed today, shown only when something did), the open count, the proposals tallied by kind, `✓` against `?`, the `Godta` legend, and a summary table of where the proposals fall, per venture (`Verksamhet \| Poster \| Varav att läsa`) -- per venture and not per state, since CR-162 made the venture the grouping |
+| Stale ledger (CR-195) | A folder ledger whose `last_updated` lags its folder's newest `YYMMDD-` file (the folder and below it, not entering a subfolder with a ledger of its own) by more than `--stale-days` (default 30, the `/ops check` class 2 threshold) gets one line under each project heading its rows land in: *`<folder>/_tasks.yaml` har inte rörts sedan <date>; mappen har rört sig (senaste daterade fil <date>).* A ledger with no `last_updated` cannot be measured: it gets no note, and the header counts it |
 | `Godta` | Left **empty** by the generator. Empty means the proposal stands; the operator writes a date (`261027`), `R` for reference, `Ö` for write-off or `S` for leave standing |
 | `✓` / `?` | Whether the proposal has a signal in the entry's own text (`✓`) or is a guess from its shape (`?`). The operator reads the guesses first |
 | Buckets | `NYTT DATUM`, `SÄTT DATUM`, `AVSKRIV`, `REFERENS`, `LÅT STÅ`. A prose heuristic with one exception: an entry the ledger declares `recurring: true` is always proposed `LÅT STÅ`, with the signal mark `✓`, unless it is overdue (CR-163). Otherwise a heuristic, and labelled as one in the header: *"Förslagen är en läsning av texten, inte ett beslut."* The operator overrides any row |
