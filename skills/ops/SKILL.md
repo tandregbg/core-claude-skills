@@ -2574,6 +2574,12 @@ or for dual mode:
 
 This creates **bidirectional traceability** -- prep -> transcript and transcript -> prep -- so a reader landing on either file can navigate to its counterpart.
 
+   **Prepared items not taken (CR-194):** compare the preparation's decision points, must-ask items or
+   question cards with what was discussed, and when any were not taken add `**Ej tagna ur
+   förberedelsen:** <item>, <item>` under the summary's preparation link -- the same line `/transcript`
+   writes (Step 1.5), which `/preparation` reads next time. No judgement of why; the preparation itself
+   stays frozen.
+
 4. **Do not** move, archive, or delete the preparation file(s) -- they stay in place to preserve cross-reference links
 5. **Do not** modify any other content in the preparation file(s) (only the supersede blockquote is added). Preparation files are **frozen** per the `/preparation` Step 0 rule -- do not edit them post-meeting beyond the supersede marker.
 

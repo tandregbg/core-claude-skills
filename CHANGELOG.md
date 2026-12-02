@@ -7,6 +7,41 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.7] - 2026-12-02
+
+**Contract 55 (unchanged).** `/transcript` learns nine problems that recurred across folders and months in
+its own execution feedback, each one a check at the step where it was missed. Skill text only.
+
+### Changed
+
+- **CR-194 -- what the transcripts taught `/transcript`.** From the 2026-12-02 `/insights propose` run,
+  applied at the steps the proposals name:
+  - **Step 0.8 (new): one meeting or several recordings.** Before summarising several recordings, or one
+    beside a same-day summary with the same counterpart, decide which case it is -- a broken call, parallel
+    captures, parts, or a later recording the same day -- and say so in the header. A parallel capture is
+    listed, never dropped; a part is *del 1 av ?* until the last arrives; a later recording corrects what
+    the day's earlier documents already say.
+  - **Background audio is not a speaker.** A label with no conversational content (television, radio, a
+    video in the room) is left out of the summary, the action table and the participants, named once in
+    the header, and its content gets no name checks.
+  - **Supplier metadata is unconfirmed.** Title, summary, chapters, participants, suggested filename,
+    extracted dates and voice-match names are hypotheses; the transcript text wins. Step 2.5 names a file
+    from `dt_filename` only when the text supports its description; times go to local time.
+  - **Name checks (proposals 3 and 5 merged).** The known-entity set includes the folder's written side
+    sources from the recording day and the day after; a name that matches a known person is checked
+    against that person's context before it binds (`Name?` with alternatives when it does not fit); a name
+    that matches nothing is first searched for by its surrounding facts in those side sources.
+  - **Domain terms, not only names.** CR-017 item 5 checks meaning-bearing terms against
+    `terminology[]` and precedent, catching ASR errors that land on real words.
+  - **Conflicting facts.** A fact that contradicts the folder's precedent is written with both values and
+    their provenance; the verification note says which one the summary relies on.
+  - **Content test at folder choice.** The vault's content test is applied before a folder is proposed;
+    a failing section goes to the contact folder as its own summary.
+  - **Prepared items not taken.** With a linked preparation, the summary carries one
+    `**Ej tagna ur förberedelsen:**` line; `/ops` Step 9 writes the same line.
+  - A new check that can only ask writes `[OPEN: ...]` in an unattended run (CR-179). The nine proposals
+    are archived under `docs/proposals/generated/.applied/`; the two 261105 proposals stay open.
+
 ## [1.99.6] - 2026-12-02
 
 **Contract 55 (unchanged).** Cleanup after the 2026-12-02 consistency review. No skill behaves

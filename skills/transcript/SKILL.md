@@ -58,6 +58,28 @@ Do not echo the preamble in the output. Rules influence content, not chrome.
 
 ---
 
+## Step 0.8: One Meeting or Several Recordings (CR-194)
+
+**When more than one recording is given, or the target folder already holds a summary from the same day
+with the same counterpart, decide first whether they are one meeting.** Check start times, durations,
+overlapping passages and whether one begins mid-sentence where another ends. Then say which case it is,
+in the summary header:
+
+- **one call, broken and resumed** -- one summary, both sources archived with separators (Step 2.5);
+- **parallel captures of one meeting** -- one summary from the recording chosen as source; the other is
+  listed, never dropped (as `/ops` already does, CR-145). Where the two disagree on a load-bearing word --
+  a negation, a number -- check both and cite the one used;
+- **one meeting in several parts** -- do not call a part complete while a later part may still arrive;
+  mark the summary *del 1 av ?* until the last part is in;
+- **a later recording the same day** -- before writing, check whether it changes facts already written
+  into the folder's documents earlier that day, and correct them in the same pass.
+
+When the case cannot be told from the recordings, ask; in an unattended run write
+`[OPEN: en eller flera möten? <recordings>]` in the header and summarise each recording on its own
+(CR-179). One recording and no same-day summary: this step is a no-op.
+
+---
+
 ## Step 1: Create the Summary
 
 **Profile first (CR-123).** Resolve the target folder's profile
@@ -187,9 +209,42 @@ Name Resolution above fixes *spelling*. It does **not** tell you *who said what*
 
 **Final owner self-check (before save).** Re-read the `Nästa steg` table once. For each row ask: *was this owner explicitly claimed by, or explicitly assigned to, an identifiable speaker?* If not, downgrade the cell to `?` / `Name?`. A wrong-but-confident owner is worse than an honest `?`.
 
+**Then test every extra label for background audio (CR-194).** A diarized source can count a television,
+a car radio, a video played in the room or an advert as speakers of their own -- several extra labels in
+one recording, a large share of the talk time in another, and the supplier's chapter list may even turn
+the broadcast into a topic. Before treating an unnamed `SPEAKER_NN` as an unknown participant, ask: *does
+anything under this label answer, address or get addressed by a named participant?* If not, it is
+background audio:
+
+- leave it out of the summary, the action table and the participant list;
+- say so once in the summary header (`Bakgrundsljud (tv/radio) uteslutet: SPEAKER_02, SPEAKER_03`);
+- do not run proper-noun verification or owner inference on its content -- names read out by a news
+  bulletin are not people in the conversation;
+- drop any supplier chapter whose content comes only from those labels.
+
+A label that mixes background audio and a real participant is kept, and only its content that the
+conversation supports is used. This differs from a drifting label: there the speaker is real and
+mislabelled, here the "speaker" is not in the conversation at all.
+
 **Capture the gap.** When a transcript is undiarized, log it as an `edge_case` in Step 4.5 so the evolution loop can see how often this source shape occurs. If the user later corrects an owner, log that as a `correction` (Step 4.5).
 
 **Root fix (out of skill scope, worth noting to the user).** The durable remedy is *diarized input* -- a speaker-labeled transcript. When one is available (e.g. a Fathom export, or once upstream diarization lands), use it as the source and this whole section becomes a no-op.
+
+### Supplier metadata is unconfirmed (CR-194)
+
+A recording supplier's derived fields -- title, summary, chapter headings, context classification,
+participant list, suggested filename, structured extraction (dates, actions, owners), and voice-match
+name suggestions -- are hypotheses about the recording, not facts. Derive from the transcript text and
+verify against the folder:
+
+- a name in a title or summary that the transcript does not support is not used;
+- a participant the transcript does not hear is not listed;
+- a date from a structured extraction is checked against what is said;
+- recording times are converted to local time before they enter a filename or header;
+- a voice-match suggestion is used only when its margin over the runner-up is clear, and is reported
+  with that margin when it is not.
+
+When a supplier field and the text disagree, the text wins and the summary header says so once.
 
 ### Proper-noun verification (critical, CR-016)
 
@@ -203,10 +258,23 @@ Name Resolution above corrects the *spelling* of names it can **match**. It does
 - `_contacts/*/_meta.yaml` -- `display_name`, `aliases`, `company`
 - config `terminology[].term`
 - the filename
+- written material in the target folder dated the recording day or the day after: e-mail threads and
+  their recipient lists, attachments, pasted message threads, images, and the folder's index (CR-194)
 
 **For each person or company name in the summary:**
 - **Matches the known set** -> use the canonical spelling (existing Name Resolution behavior).
-- **Matches nothing** -> it is unverified. Do **not** silently commit it. Either mark the mention `Name?` (mirroring the CR-015 owner convention), or collect the unverified names into a short trailing note: `> ⚠ Namn att verifiera: <names>`. Prefer the inline `Name?` for a single uncertain mention; use the trailing note when several names are unverified.
+- **Matches the known set, but the content does not fit** -> a match is not a confirmation (CR-194).
+  Before binding a mention to a known
+  person, check what the passage says (role, relation, place, employer) against that person's folder or
+  roster entry, and against the written side sources above. When it does not fit, or when more than one
+  known person shares the first name, write `Name?` and add the alternatives to the verification note
+  (`"Alex" -- kontakten X eller motpartens chef?`). Never let a hit end the search when the passage
+  contradicts it.
+- **Matches nothing** -> before flagging, search the written side sources above for the **surrounding
+  facts** of the mention (employer, role, place, topic), not for the name form the transcriber produced
+  -- both first and last name may be misheard, so no spelling-based search would match. A match there
+  resolves the name and is cited in the verification note (`löst via mejl 260819`). No match -> it is
+  unverified. Do **not** silently commit it. Either mark the mention `Name?` (mirroring the CR-015 owner convention), or collect the unverified names into a short trailing note: `> ⚠ Namn att verifiera: <names>`. Prefer the inline `Name?` for a single uncertain mention; use the trailing note when several names are unverified.
 - Never upgrade `Name?` to a bare name without explicit confirmation (filename, a known entry, or the user).
 
 **Always correct company and personal names by hand in deliverables** -- this rule flags them; it does not guarantee them.
@@ -227,11 +295,31 @@ CR-016 verifies names against the *configured* known-entity set. It has no memor
 4. **On a near-miss hit:**
    - If the precedent spelling resolves via the `people[]` roster / known-entity set → **use the established spelling**, silently.
    - If neither form is in any roster → do NOT silently introduce the new variant. Flag both forms in the `⚠ Namn att verifiera` note: `"Robi" -- tidigare skrivet "Ravi" (260630) -- samma person?` and use the *earlier* spelling in the body (precedent wins until the user says otherwise).
-5. **Domain-term anomaly check (same mechanism, not just names):** when a token is a proper noun that is *contextually anomalous* (e.g. a geographic name committed where the series' precedent tables use a metrics term like *churn*), prefer the folder's precedent term and flag the substitution. This class is an ASR mishearing that lands on a real word -- invisible to spellcheck and entity matching alike, and the most expensive to catch late because it propagates into summaries, action tables, and CHANGELOGs looking perfectly plausible.
+5. **Domain-term check (not only proper nouns, not only against precedent; CR-194).** For each
+   meaning-bearing term in the action table, decisions and outcome -- a product, a system, a meeting type,
+   a sport, a role -- check it against config `terminology[]` and the folder's precedent. When a term is a
+   valid word that is out of place in the context (a database product rendered as an everyday phrase, a
+   review meeting rendered as a number, a work practice rendered as an unrelated noun, a geographic name
+   where the series' precedent tables use a metrics term like *churn*), prefer the domain term and flag
+   the substitution in the verification note. This class is an ASR mishearing that lands on a real word --
+   it reads cleanly, passes spellcheck and entity matching, and is the most expensive to catch late
+   because it propagates into summaries, action tables, and CHANGELOGs looking perfectly plausible.
 
 **Capture the gap:** log an `edge_case` when a near-miss is flagged, a `correction` when the user resolves one. **Closing the loop is `/insights compile`'s job, not this skill's (CR-095).** Log the `edge_case` and move on -- compile's name-candidate roll-up is what surfaces a name flagged more than once, across folders, to someone who can decide whether it belongs in `people[]`. Do not write a roster entry from inside a transcript run: at that point only one occurrence is visible, and one occurrence is not evidence of a recurring person. Once a name is in `people[]`, this section goes quiet for it.
 
-**No-op conditions:** new folder with no precedent files; every name resolves via the known-entity set on first pass.
+**No-op conditions:** new folder with no precedent files (item 5 still checks `terminology[]`); every name resolves via the known-entity set on first pass.
+
+### Conflicting facts (source against precedent, CR-194)
+
+CR-017 settles **spelling**: precedent wins. For **facts** -- a number, a date, a role, who a counterpart
+is -- there is no such default, and neither side is reliably right: the speaker may be correcting the
+record, or the transcriber may have misheard. When a fact in the source contradicts what the folder
+already states:
+
+- do not choose silently; write the source's value with the earlier one beside it and its date
+  (`1 240 enligt bilden 261120; 1 200 i samtalet`);
+- say in the verification note which one the summary relies on and why;
+- log an `edge_case`; when the user settles it, log a `correction`.
 
 ### Metadata Footer
 
@@ -275,6 +363,19 @@ If found, add a cross-reference line near the top of the summary (after the H1 h
 
 This links the transcript back to the preparation that preceded it, completing the meeting lifecycle.
 
+**Compare the preparation with what was discussed (CR-194).** Read the preparation's decision points,
+must-ask items or question cards and mark each one *taken*, *partly taken* or *not taken*. When any were
+not taken, add one line under the cross-reference:
+
+```markdown
+**Ej tagna ur förberedelsen:** <item>, <item>
+```
+
+Do not force the untaken items into the summary's body, and do not judge why they were not taken. The
+line is what `/preparation` reads next time ("previous meeting outcomes vs. preparations"), so the items
+reach the next meeting with the same counterpart instead of disappearing. It complements the
+carry-forward agenda (CR-057), which carries open action items, not unasked questions.
+
 ---
 
 ## Step 2: Ask About File Organization
@@ -298,6 +399,17 @@ Before presenting options, resolve participant names from the transcript:
    - CHANGELOG entries
 
 ### Routing Options
+
+**Content test before the suggestion (CR-194).** When the vault declares a content test for shared
+folders (in its CLAUDE.md or its config), apply it to the draft **before** proposing a folder, not on
+review afterwards. For a shared or project folder, ask of each section: *can this be discussed openly
+with everyone named in it?* Sections that fail are routed to the relevant person's contact folder as a
+separate summary, and the suggestion says so:
+`Förslag: projektmappen (avsnitt 1-3) + kontaktmappen (avsnitt 4, privat).`
+A file about one person that would land in another person's contact folder is caught the same way: the
+destination's subject must be the person the material is about (CR-182). In an unattended run a section
+that fails is not written to the shared folder; it is left out with `[OPEN: privat avsnitt -- vart?]`
+(CR-179).
 
 Check for context clues and present options:
 
@@ -335,8 +447,10 @@ conditions, and the shape for one input feeding several summaries.
 
 If a client already archived the recording (the inbox item's `raw_transcript:`), that step adopts the file
 instead of writing a second one (CR-128). When the user has not named the summary, name it from the inbox item's
-`dt_filename` mapped to `YYMMDD-summary-<description>.md` (its date prefix replaced by the recording's `YYMMDD`);
-`recorded_at`, `duration_sec`, `language` and `speakers` fill the summary header instead of being re-derived.
+`dt_filename` **when the transcript supports its description** (Step 1, *Supplier metadata is
+unconfirmed*; otherwise name it from the content), mapped to `YYMMDD-summary-<description>.md` (its date prefix replaced by the recording's `YYMMDD`);
+`recorded_at` (in local time), `duration_sec`, `language` and `speakers` fill the summary header instead of being
+re-derived, checked against the text like any supplier field.
 Missing keys: as before.
 
 **Do not restate it here.** This step used to hold the contract itself, and `/ops` — documented as a

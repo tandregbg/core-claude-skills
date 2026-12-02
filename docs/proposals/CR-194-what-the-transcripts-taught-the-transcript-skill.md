@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.7** (2026-12-02) |
 | **Contract** | None; skill text in `/transcript` (and one line in `/ops` Step 9) |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/transcript/SKILL.md` (Step 0.8 new, Steps 1-3, the name checks), `skills/ops/SKILL.md` (summary step, prepared items) |
