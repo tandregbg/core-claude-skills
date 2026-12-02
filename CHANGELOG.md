@@ -7,6 +7,25 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.9] - 2026-12-02
+
+**Contract 56 (was 55).** A wiki article can say it is private. Additive: a reader that does not know
+the key decides as before.
+
+### Added
+
+- **CR-196 -- `private: true` in a wiki article's front matter.** `/insights synthesize` writes it when the
+  article's text draws recognisably on private material -- personal finance, family, health,
+  board-private deliberations, assessments of named individuals -- whatever the share of private
+  sources; otherwise it writes nothing. A reader deciding privacy from the source share (private when at
+  least half the sources are) shows a mixed article by default, and only the synthesis step knows what
+  the text says. A person may set or remove the key; a refresh carries an existing `private: true` over
+  and never removes one it did not write in the same run. The run report lists the articles it marked.
+- **`ecosystem.yaml`:** the `.knowledge/wiki/` entry declares its `front_matter` (`sources`, `updated`,
+  `related`, optional `private`), a person as writer of the `private` key only, and the dashboard as
+  reader; the generated-surface rule says the same. A reader treats `private: true` as private whatever
+  its own rule says; absent means its rule decides.
+
 ## [1.99.8] - 2026-12-02
 
 **Contract 55 (unchanged).** The task view reads every local ledger, not only the inbox's. `survey.py`'s

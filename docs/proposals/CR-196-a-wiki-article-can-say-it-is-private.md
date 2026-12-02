@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.9** (2026-12-02) |
 | **Contract** | `.knowledge/wiki/*.md` front matter gains optional `private: true` |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/insights/SKILL.md` (`synthesize`), `ecosystem.yaml` (wiki front matter) |

@@ -12,6 +12,13 @@
 # Nothing reads the field back, so nothing caught it. Corrected to 7 in one step;
 # no client was ever served 3, 4, 5 or 6.
 #
+# contract_version 56 (CR-196, 2026-12-02, v1.99.9): a wiki article can say it is private. The
+#   `.knowledge/wiki/` entry declares its front matter, with an optional `private: true` that
+#   /insights synthesize writes when the text draws recognisably on private material and a person may
+#   set or remove; the dashboard is a declared reader. A reader deciding privacy from the share of
+#   private sources treats `private: true` as private whatever that rule says. Additive: absent
+#   means the reader's own rule decides, as before.
+#
 # contract_version 55 (CR-191, 2026-12-02, v1.99.4): a two-way thread has one writer. The thread
 #   file `<folder>/YYMMDD-correspondence-<person>-<topic>.md` is declared, with `/correspondence` as
 #   its only writer: `/inbox` routes a thread there and `/ops process` hands one there instead of
@@ -437,8 +444,8 @@
 #
 # Bumps are additive — clients on contract_version 1 ignore the new block;
 # clients on version 2 or later get the structured vault-file declarations.
-contract_version: 55
-core_skills_version: "1.99.8"
+contract_version: 56
+core_skills_version: "1.99.9"
 
 # --- Schema versions ---
 # insights schema 2 (CR-013): adds optional `confidence` (hypothesis|rule),
@@ -921,8 +928,9 @@ vault_conventions:
     - path: ".knowledge/wiki/"
       purpose: "Knowledge wiki: topic articles synthesized from the insights corpus (CR-027)"
       schema: null  # article format defined in skills/insights/SKILL.md (synthesize)
-      writers: ["/insights synthesize"]
-      readers: ["any session answering knowledge questions (via INDEX.md)", "marvin (candidate)"]
+      front_matter: "sources, updated, related; optional `private: true` (CR-196) -- written by /insights synthesize when the article's text draws recognisably on private material (personal finance, family, health, board-private deliberations, assessments of named individuals), whatever the source share; a person may set or remove it, and synthesize never removes one it did not write in the same run. A reader treats `private: true` as private whatever its own source rule says; absent means the reader's rule decides"
+      writers: ["/insights synthesize", "user (manual) -- the `private` key only"]
+      readers: ["any session answering knowledge questions (via INDEX.md)", "marvin (candidate)", "dashboard (`private`)"]
       lifecycle: "living documents, topic-named; idempotent refresh from new insights; human-edited marker respected"
 
     - path: ".knowledge/INDEX.md"
@@ -1284,7 +1292,7 @@ vault_conventions:
 
     - id: "write_ownership"
       level: standard
-      rule: "Independent of the prefix, every surface declares who may write it. HUMAN: _inbox/_capture.md, _inbox/_frame.md, _meta.yaml, .handoff/ (once, then frozen). GENERATED — hand-editing forbidden: .knowledge/wiki/ (/insights synthesize, CR-027), _INDEX-maskiner.md and _INDEX-koppling.md (scan.py), the personal working-document view (CR-035). MIXED: _tasks.yaml, _insights.yaml. A generated surface that is edited by hand loses its next regeneration silently — which is why the property is declared rather than inferred from the prefix."
+      rule: "Independent of the prefix, every surface declares who may write it. HUMAN: _inbox/_capture.md, _inbox/_frame.md, _meta.yaml, .handoff/ (once, then frozen). GENERATED — hand-editing forbidden: .knowledge/wiki/ (/insights synthesize, CR-027; a person may set or remove an article's `private` key, CR-196), _INDEX-maskiner.md and _INDEX-koppling.md (scan.py), the personal working-document view (CR-035). MIXED: _tasks.yaml, _insights.yaml. A generated surface that is edited by hand loses its next regeneration silently — which is why the property is declared rather than inferred from the prefix."
 
     - id: "audit_lifecycle"
       level: standard
