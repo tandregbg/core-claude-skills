@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.10** (2026-12-02) |
 | **Contract** | None; `/analytics backlog` step 5 |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/analytics/SKILL.md` (backlog, Detect insight gaps) |

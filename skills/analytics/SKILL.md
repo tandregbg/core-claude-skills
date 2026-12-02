@@ -543,6 +543,13 @@ Identifies content that may benefit from processing through existing skills.
    - Count YYMMDD-prefixed files in each (potential insight yield)
    - **Exclude** a folder whose ancestor up to 4 levels holds an `_insights.yaml`, or that holds a
      `_manifest.md` (CR-099)
+   - **Not every ledger is a parent (CR-197).** The ancestor rule ignores the **vault-root**
+     `_insights.yaml` and any `_insights.yaml` whose `status: active` entries are all `type: skill_pattern`.
+     `/insights compile` writes skill patterns to the root ledger, so every folder has that ancestor, and
+     counting it excluded every folder -- one run reported **0** insight gaps on a vault with many. A
+     skill-pattern ledger holds knowledge about the skills, not about the folders beneath it. A folder that
+     only such a ledger would have excluded is still a gap, and the exclusions line counts it under its
+     own cause (`root or skill-pattern ledger ignored N`), so the change is visible in the run after it
    - Only include folders with **2+** transcript files (CR-099; was 1+)
    - Show top 15 by transcript count, with `*(+ N more)*` if truncated
 6. Write summary table at top with all four categories and suggested actions. **Print flags raised and flags after exclusions side by side, and the exclusion counts by cause** (CR-099) -- a single number that has been silently filtered misleads as much as an unfiltered one
@@ -566,7 +573,8 @@ Generated: YYYY-MM-DD
 | Folders missing _insights.yaml | N dirs | N dirs, ~N transcripts | `/insights reprocess` |
 
 Excluded by cause: ancestor CHANGELOG N · `_manifest.md` N · dot path N · summary exists N ·
-archive folder N · dormant > 12 months N
+archive folder N · dormant > 12 months N · ancestor `_insights.yaml` N
+(root or skill-pattern ledger ignored N -- these are gaps, not exclusions, CR-197)
 
 ---
 

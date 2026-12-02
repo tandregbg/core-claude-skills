@@ -7,6 +7,20 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.10] - 2026-12-02
+
+**Contract 56 (unchanged).** The insight-gap check can find gaps again. Skill text only.
+
+### Fixed
+
+- **CR-197 -- the vault-root ledger is not every folder's parent.** `/analytics backlog` step 5 excluded a
+  folder when an ancestor up to four levels held an `_insights.yaml` (CR-099). Since `/insights compile`
+  writes skill patterns to the vault-root ledger, every folder had that ancestor and the check reported 0
+  gaps. The ancestor rule now ignores the vault-root `_insights.yaml` and any ledger whose active entries
+  are all `skill_pattern`. The exclusions line names the ancestor-`_insights.yaml` cause and counts the
+  folders the ignored ledgers would have excluded separately, so the change shows in the next run. The
+  gap logic lives only in `skills/analytics/SKILL.md`; there is no script to change.
+
 ## [1.99.9] - 2026-12-02
 
 **Contract 56 (was 55).** A wiki article can say it is private. Additive: a reader that does not know
