@@ -4,7 +4,7 @@ Tracking spec for core-skills changes. Each CR is a single markdown file in this
 
 Existing CRs are also tracked in [CHANGELOG.md](../../CHANGELOG.md) as `(CR-NNN)` mentions in the `### Added` / `### Changed` lines once implemented.
 
-Next available CR number: **CR-194**
+Next available CR number: **CR-198**
 
 ---
 
@@ -12,6 +12,10 @@ Next available CR number: **CR-194**
 
 | CR | Area | Priority | Summary |
 |----|------|----------|---------|
+| [CR-197](CR-197-the-vault-root-ledger-is-not-every-folders-parent.md) | `/analytics backlog` insight gaps | Low | **Proposed** (2026-12-02) |
+| [CR-196](CR-196-a-wiki-article-can-say-it-is-private.md) | `/insights synthesize`, wiki front matter `private` | Medium | **Proposed** (2026-12-02) |
+| [CR-195](CR-195-the-task-view-reads-every-ledger.md) | `inbox/survey.py` reads every local ledger | Medium | **Proposed** (2026-12-02) |
+| [CR-194](CR-194-what-the-transcripts-taught-the-transcript-skill.md) | `/transcript` (nine recurring problems), `/ops` Step 9 | High | **Proposed** (2026-12-02) |
 | [CR-187](CR-187-a-file-that-was-used-has-left-ephemeral.md) | `/ops check` check 6, ops-base `.ephemeral/` contract, `/inbox` drop-zone question | Medium | **Proposed** (2026-12-01) |
 | [CR-186](CR-186-an-alias-that-holds-only-under-a-path.md) | `contact-meta-schema.md` (`aliases_within`, Resolution Algorithm), `/transcript`, `/preparation` | Medium | **Implemented v1.99.0, contract 53** (2026-11-28). An alias that holds only under a path: `aliases_within: {"acme/": ["Erik"]}` in a contact's `_meta.yaml`. In one venture a bare first name was one person -- 1,694 bare mentions in three weeks, 6 with the surname -- while elsewhere it was several; a global alias was wrong and no alias left him at zero mentions. Five rules: scoped wins over shared inside its scope, longest prefix wins, a same-prefix tie is nobody's, a fuller name still matches as itself, typed queries are unchanged. Additive |
 | [CR-185](CR-185-a-folder-says-which-contact-it-is-about.md) | `contact-meta-schema.md` (v1.2), `ecosystem.yaml` (`<folder>/_meta.yaml`), CR-180 naming | Medium | **Implemented v1.99.0, contract 53** (2026-11-28). A folder outside `_contacts/` -- a one-to-one series kept under a venture, as CR-182 routes it -- may declare `contact: <contact folder name>` in its `_meta.yaml`. Call cards are named after it (CR-180 already says "named as the contact folder"), person lookup uses it before the folder's own name, and `/preparation` reads the contact folder as the relationship's context. Without it, one card was named after a first name, its person could not be found, and a dated conversation was read as the person's strategy. Additive; one folder, one contact |
