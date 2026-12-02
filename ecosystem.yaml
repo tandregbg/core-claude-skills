@@ -12,6 +12,14 @@
 # Nothing reads the field back, so nothing caught it. Corrected to 7 in one step;
 # no client was ever served 3, 4, 5 or 6.
 #
+# contract_version 54 (CR-190, 2026-12-02, v1.99.3): one name-resolution order, stated once. The
+#   Resolution Algorithm in `skills/ops-config/contact-meta-schema.md` gains `people[]` and is the only
+#   order: file name, `people[]`, `aliases_within` (longest prefix), contacts, `team[]`, folder name.
+#   Three skills had three orders, so one bare first name could name different people; `/ops` now
+#   applies `aliases_within` too. No key added and `_meta.yaml` stays at contact-meta v1.2, but a
+#   reader at 53 that resolves contacts before `people[]` can name a different person for a name both
+#   declare -- which is why this is a bump and not a wording change.
+#
 # contract_version 53 (CR-184 + CR-185 + CR-186, 2026-11-28, v1.99.0): who a card, a folder and a
 #   name are about. `_callcards/` loses its fixed count -- every point carries the date of its
 #   material instead, and open lists every task connected to the person (CR-184). A folder outside
@@ -422,8 +430,8 @@
 #
 # Bumps are additive — clients on contract_version 1 ignore the new block;
 # clients on version 2 or later get the structured vault-file declarations.
-contract_version: 53
-core_skills_version: "1.99.2"
+contract_version: 54
+core_skills_version: "1.99.3"
 
 # --- Schema versions ---
 # insights schema 2 (CR-013): adds optional `confidence` (hypothesis|rule),

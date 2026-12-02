@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.3** (2026-12-02) |
 | **Contract** | `contact-meta-schema.md` Resolution Algorithm gains `people[]`; skills reference it |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/ops-config/contact-meta-schema.md`, `skills/ops/SKILL.md` (Step 1, P2), `skills/transcript/SKILL.md` |

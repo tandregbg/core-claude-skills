@@ -650,11 +650,10 @@ silently; it is the one outcome the run states out loud.
 
 If the user provides pre-submitted team updates:
 
-1. **Identify team members** using the name resolution algorithm:
-   - Match against config `team[]` (name, aliases)
-   - Match against `_contacts/*/_meta.yaml` (display_name, aliases) for external contacts
-   - Matching is case-insensitive with Swedish character folding
-   - See [Contact Metadata Schema](../ops-config/contact-meta-schema.md)
+1. **Identify team members** by following the **Resolution Algorithm** in
+   [contact-meta-schema.md](../ops-config/contact-meta-schema.md#resolution-algorithm) -- the one order
+   for every skill (CR-190), `aliases_within` included. Matching is case-insensitive with Swedish
+   character folding
 2. **Extract per-person updates:**
    - What they report as done
    - What they're working on today
@@ -1841,10 +1840,9 @@ Before parsing the input, load any promoted **rules** from the `_insights.yaml` 
 ### Step 1: Parse Input
 
 Extract from the input (transcript, notes, standup content):
-- Participants and their roles -- use name resolution algorithm:
-  - Match against config `people[]` roster (canonical, aliases) for recurring non-contact persons (CR-017)
-  - Match against config `team[]` (name, aliases) for internal team
-  - Match against `_contacts/*/_meta.yaml` (display_name, aliases) for external contacts
+- Participants and their roles -- follow the **Resolution Algorithm** in
+  [contact-meta-schema.md](../ops-config/contact-meta-schema.md#resolution-algorithm), the one order for
+  every skill (CR-190); it includes `aliases_within` for the summary's destination folder:
   - Use resolved canonical names in output (correct spelling, Swedish characters)
   - **Committed-spelling consistency (CR-017):** before saving the summary AND before writing CHANGELOG/README entries, run the folder-precedent near-miss check from `/transcript` ("Committed-spelling consistency" section) -- compare draft names and anomalous proper nouns against the target folder's recent files and CHANGELOG; use the established spelling when it resolves, flag both forms when it doesn't, never silently introduce a spelling variant. CHANGELOGs are how misspellings propagate; this check gates them too.
 - Completed work items (who did what)

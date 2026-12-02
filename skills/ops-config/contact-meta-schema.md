@@ -6,6 +6,8 @@ This document defines the YAML schema for `_meta.yaml` files in contact folders 
 
 **v1.2 (1.99.0, contract 53)** adds two keys: `aliases_within` on a contact (CR-186), and `contact:` on a folder **outside** `_contacts/` that is about one contact (CR-185). Both are read through one module, `skills/ops-base/contact_names.py`, so every reader applies the same rules.
 
+**Resolution order (1.99.3, contract 54, CR-190):** the [Resolution Algorithm](#resolution-algorithm) gains `people[]` and is the one order every skill follows. The file format is unchanged (still v1.2).
+
 ---
 
 ## File Location
@@ -205,14 +207,21 @@ These defaults are encoded in `base.yaml` under `privacy_defaults` and can be ov
 
 ## Resolution Algorithm
 
-When resolving a participant name (from transcript or user input):
+When resolving a participant name (from transcript or user input). **This is the only order (CR-190):**
+`/ops`, `/transcript` and every other skill follow it by reference and do not restate it, so a bare
+first name resolves to the same person whichever skill reads it.
 
 **Priority order:**
-0. **For a name found in a file (v1.2, CR-186):** a contact's `aliases_within` whose prefix the file is
-   under -- after any fuller name on the same line has been matched as itself
-1. Contact folder `_meta.yaml` display_name/aliases
-2. Config `team[]` with aliases
-3. Folder name fallback (title-case, hyphen -> space)
+1. **The file name** -- a name spelled in the source's own file name is the committed spelling
+2. **Config `people[]`** (`canonical`, `aliases`; CR-017) -- recurring persons without a contact folder
+3. **For a name found in a file (v1.2, CR-186):** a contact's `aliases_within` whose prefix the file is
+   under, the longest prefix first -- after any fuller name on the same line has been matched as itself
+4. Contact folder `_meta.yaml` display_name/aliases
+5. Config `team[]` with aliases
+6. Folder name fallback (title-case, hyphen -> space)
+
+A typed query skips step 3: scopes do not change what a user types (CR-186 rule 5). The five
+`aliases_within` rules are `skills/ops-base/contact_names.py` (`resolve_in_file`).
 
 **Matching logic:**
 1. Exact match (case-insensitive)

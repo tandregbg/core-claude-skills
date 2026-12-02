@@ -7,6 +7,24 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.3] - 2026-12-02
+
+**Contract 54.** One name-resolution order, stated once.
+
+### Changed
+
+- **CR-190 -- the Resolution Algorithm in `contact-meta-schema.md` is the only order.** Three skills
+  resolved a bare first name in three orders: the schema had no `people[]`, `/transcript` put
+  `people[]` first, and `/ops` had no `aliases_within` -- so the same name could become different
+  people depending on the skill (CR-186 had updated only `/transcript` and `/preparation`). The order
+  is now file name, `people[]`, `aliases_within` (longest prefix), contacts, `team[]`, folder name,
+  written once in the schema. `/ops` (Step 1, Step P2) and `/transcript` follow it by reference instead
+  of restating it, and `/ops` thereby gains `aliases_within`. The five `aliases_within` rules and typed
+  queries are unchanged; `_meta.yaml` stays at contact-meta v1.2. Contract 54 because a reader at 53 can
+  resolve a name declared in both `people[]` and a contact to a different person. A third restated
+  order, in `/transcript`'s participant filename step, now references it too. 2 new tests; the 1.99.0
+  contract test asserts at least 53, as the earlier contract tests do.
+
 ## [1.99.2] - 2026-12-02
 
 **Contract 53 (unchanged).** The agenda is called agenda everywhere and lives with the meeting.

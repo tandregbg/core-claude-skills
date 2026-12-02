@@ -166,15 +166,10 @@ The skill picks a variant by estimating meeting duration from transcript metadat
 
 **Never trust transcript spellings.** Transcription services often misspell names (e.g., "Andre" instead of "André", "Asa" instead of "Åsa"). Always resolve names before writing the summary:
 
-1. Check the filename for correct spelling
-2. Check config `people[]` roster for `canonical` + `aliases` (CR-017 -- covers non-contact persons: colleagues-of-counterparts, remote team members, recurring third parties)
-3. Check `_contacts/*/_meta.yaml` for `display_name` and `aliases` -- and, for a bare name, any
-   `aliases_within` whose prefix the summary's destination folder is under (contact-meta v1.2, CR-186):
-   inside that path the bare name is that contact, outside it the name stays shared. Match a fuller
-   name as itself first; a same-prefix tie between two contacts resolves to nobody -- ask instead.
-   The rules are `skills/ops-base/contact_names.py` (`resolve_in_file`)
-4. Check config `team[]` for canonical names
-5. Use the resolved canonical name throughout the summary
+Follow the **Resolution Algorithm** in [contact-meta-schema.md](../ops-config/contact-meta-schema.md#resolution-algorithm)
+-- the one order for every skill (CR-190); for `aliases_within` the file is the summary's destination
+folder. A same-prefix tie between two contacts resolves to nobody -- ask instead. Use the resolved
+canonical name throughout the summary.
 
 This applies to ALL occurrences of the name -- not just filenames, but every mention in the summary content.
 
@@ -250,11 +245,9 @@ End the summary with:
 Default format: `YYMMDD-participant-topic-description.md`
 Example: `250721-summary-Alex-Bob-strategisk-genomgång.md` (files written before v1.79.0 as `samtal` are never renamed and are still read)
 
-**Participant name resolution:**
-1. Match transcript speaker names against `_contacts/*/_meta.yaml` (display_name, aliases, and
-   `aliases_within` for the destination folder's path -- CR-186)
-2. Match against config `team[]` (name, aliases) if loaded
-3. Fallback: title-case the name from transcript
+**Participant name resolution:** the same Resolution Algorithm as Name Resolution above
+([contact-meta-schema.md](../ops-config/contact-meta-schema.md#resolution-algorithm), CR-190), with the
+destination folder's path for `aliases_within`.
 
 Use the resolved canonical name (with correct Swedish characters) in the filename. For example, if the transcript says "dave" but `_contacts/david-ekberg/_meta.yaml` has `display_name: "David Ekberg"`, the filename should use `David-Ekberg`.
 
