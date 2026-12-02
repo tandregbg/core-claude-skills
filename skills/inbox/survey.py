@@ -805,7 +805,7 @@ def newest_dated(folder, vault, today):
     return best
 
 
-def all_ledgers(vault, today, stale_days=30):
+def all_ledgers(vault, today, stale_days=30, folders="stale"):
     """(states, ledgers): the inbox's open entries plus every folder ledger's.
 
     `ledgers` holds one record per folder ledger that has open entries: its source
@@ -835,6 +835,20 @@ def all_ledgers(vault, today, stale_days=30):
         last = as_date(doc.get("last_updated"))
         newest = newest_dated(folder, vault, today)
         stale = bool(newest and last and (newest - last).days > stale_days)
+        if folders == "stale":
+            # CR-195 correction: the review surface takes only what needs a decision from a
+            # folder ledger -- a stale ledger's overdue or P0/P1 entries. `--folders all` shows all.
+            if not stale:
+                continue
+            got = {k: [r for r in rows if k == "FÖRFALLNA" or r.get("priority") in ("P0", "P1")]
+                   for k, rows in got.items()}
+            got = {k: v for k, v in got.items() if v}
+            n = sum(len(v) for v in got.values())
+            if not n:
+                # a stale ledger with nothing urgent still gets its note, counted as 0 rows
+                ledgers.append({"source": src, "open": 0, "last_updated": last,
+                                "newest": newest, "stale": stale})
+                continue
         ledgers.append({"source": src, "open": n, "last_updated": last, "newest": newest,
                         "stale": stale})
         for k, rows in got.items():
@@ -970,6 +984,10 @@ def main(argv=None) -> int:
                     help="every open entry as one row each, with a proposed bucket")
     ap.add_argument("--undated", action="store_true",
                     help="the full working list of entries with neither date nor age")
+    ap.add_argument("--folders", choices=("stale", "all"), default="stale",
+                    # CR-195 correction: by default only stale folder ledgers' overdue and P0/P1
+                    # entries join the view (with every stale ledger's note); `all` is the full read.
+                    help="with --table: which folder-ledger rows join the view (default: stale)")
     ap.add_argument("--inbox-only", action="store_true",
                     # CR-195: --table reads every local ledger; this keeps the inbox's alone.
                     help="with --table: the inbox ledger only, as before CR-195")
@@ -989,7 +1007,7 @@ def main(argv=None) -> int:
         if a.inbox_only:
             states = all_open(root, today)
         else:
-            states, ledgers = all_ledgers(root, today, a.stale_days)
+            states, ledgers = all_ledgers(root, today, a.stale_days, a.folders)
             if not ledgers:                # no folder ledger has an open entry: the inbox view
                 states = all_open(root, today)
         print(render_living(root, sv, states, today, ledgers) if a.markdown

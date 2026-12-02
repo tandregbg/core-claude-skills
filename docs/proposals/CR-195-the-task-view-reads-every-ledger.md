@@ -41,5 +41,12 @@ surface where review happens cannot show them.
 - [H] `--inbox-only` output is byte-identical to today's.
 - [H] An `external` ledger folder contributes no rows.
 
+## Rättelse 2026-12-02 (1.99.11)
+
+Read in full, the view grew from 376 rows to 2,750 on the vault it was written for: every open entry of 86 folder
+ledgers. The default is now `--folders stale` -- a stale ledger's overdue and P0/P1 entries plus every stale ledger's
+note (508 rows on the same vault: 376 inbox, 132 from 19 stale ledgers); `--folders all` is the full read. Decided
+2026-12-02 when the full view was offered for regeneration.
+
 ---
 Written by Claude Code from decisions taken 2026-12-02.

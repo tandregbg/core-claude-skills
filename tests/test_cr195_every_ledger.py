@@ -202,7 +202,7 @@ class EveryLedger(unittest.TestCase):
         full_vault(cls.vault)
         cls.bare = Path(cls._tmp.name).resolve() / "bare"
         base_vault(cls.bare)
-        cls.audit = cli(cls.vault, "--markdown")
+        cls.audit = cli(cls.vault, "--markdown", "--folders", "all")
 
     @classmethod
     def tearDownClass(cls):
@@ -308,9 +308,42 @@ class EveryLedger(unittest.TestCase):
 
     def test_json_rows_carry_their_source(self):
         import json
-        states = json.loads(cli(self.vault))
+        states = json.loads(cli(self.vault, "--folders", "all"))
         srcs = {r.get("source") for rows in states.values() for r in rows}
         self.assertEqual(srcs, {None, "acme", "acme/_projects/rollout", "_contacts/bob"})
+
+
+class StaleByDefault(unittest.TestCase):
+    """CR-195 correction: by default only stale ledgers' overdue and P0/P1 rows join."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.vault = Path(cls._tmp.name).resolve() / "vault"
+        full_vault(cls.vault)
+        cls.full = cli(cls.vault, "--markdown", "--folders", "all")
+        cls.default = cli(cls.vault, "--markdown")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def test_default_has_fewer_rows_than_all(self):
+        self.assertLess(len(body_rows(self.default)), len(body_rows(self.full)))
+
+    def test_default_keeps_every_inbox_row(self):
+        inbox = lambda a: [r for r in body_rows(a) if cells(r)[2] == "`_inbox`"]
+        self.assertEqual(inbox(self.default), inbox(self.full))
+
+    def test_default_folder_rows_come_only_from_stale_ledgers_and_are_urgent(self):
+        for r in body_rows(self.default):
+            c = cells(r)
+            if c[2] != "`_inbox`":
+                self.assertTrue(c[3].startswith("förfallen") or "P0" in r or "P1" in r, r)
+
+    def test_stale_notes_are_kept_in_default(self):
+        note = "har inte rörts på mer än"
+        self.assertEqual(note in self.default, note in self.full)
 
 
 if __name__ == "__main__":

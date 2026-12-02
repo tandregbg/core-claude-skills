@@ -7,6 +7,17 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.11] - 2026-12-02
+
+**Contract 56 (unchanged).** The task view takes only what needs a decision from the folder ledgers (CR-195, correction).
+
+### Changed
+- **`survey.py --table` reads folder ledgers in two modes** (CR-195, correction). Read in full, one vault's view grew
+  from 376 rows to 2,750 -- every open entry of 86 folder ledgers -- which buries the review surface it was meant to
+  complete. The default is now `--folders stale`: a stale ledger's overdue and P0/P1 entries, plus every stale ledger's
+  note under its project; the same vault gets 508 rows (376 inbox, 132 from 19 stale ledgers). `--folders all` is the
+  full read; `--inbox-only` is unchanged. A stale ledger with nothing urgent still gets its note. 4 new tests.
+
 ## [1.99.10] - 2026-12-02
 
 **Contract 56 (unchanged).** The insight-gap check can find gaps again. Skill text only.

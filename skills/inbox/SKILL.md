@@ -294,6 +294,7 @@ wins over the default.**
 | `--markdown` | The same reconciliation as prose -- the situation half of an audit |
 | `--table` | The same per-state buckets as JSON, keyed by state name. Not operator-facing |
 | `--table --markdown` | **The operator-facing task audit.** Every open entry, one row each, with a proposed bucket and an empty `Godta` column -- from the inbox ledger **and every local folder ledger** (CR-195) |
+| `--table --folders all` | Every open entry of every local folder ledger joins the view (the full read). The default, `--folders stale`, takes only what needs a decision: a stale ledger's overdue and P0/P1 entries, plus every stale ledger's note (CR-195 correction, 1.99.11) |
 | `--table --inbox-only` | The same view from the inbox ledger alone, byte for byte what `--table` printed before CR-195 (with `--markdown` or as JSON) |
 | `--undated` | JSON: only the entries with neither date nor age, keyed by context |
 | `--undated --markdown` | The working list of those entries -- one heading each, with three tick-boxes (`GÖRA` / `REFERENS` / `ÖVERSPELAD`) to write in |

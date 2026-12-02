@@ -1,6 +1,6 @@
 # core-skills
 
-**Version:** 1.99.10
+**Version:** 1.99.11
 
 **[core-skills.doable.services](https://core-skills.doable.services)** — what it is, how a day fits together, install guide and FAQ.
 
