@@ -56,7 +56,7 @@ IDs are unique per file. Visualisation displays as `context#id` (e.g., `mobile-v
 version: 2
 last_updated: 260304
 context: "acme-mobile-v3"       # Folder identity (like _insights.yaml)
-scope: project                   # root | org | project | personal
+scope: project                   # root | org | project | personal | contact (task_scopes)
 
 tasks:
   - id: 1
@@ -151,7 +151,8 @@ When a `/tasks` command runs, find the target `_tasks.yaml`:
 If no `_tasks.yaml` exists in the current folder and a task is being added:
 1. Create with v2 schema
 2. Derive `context` from folder name
-3. Derive `scope` from path depth (root/org/project/personal)
+3. Derive `scope`: a ledger under `_contacts/<x>/`, or in a folder whose `_meta.yaml` declares
+   `contact:` (CR-185), is `contact`; otherwise path depth decides root/org/project/personal (CR-188)
 4. Start with `next_id: 1`
 
 ---
@@ -365,7 +366,7 @@ properties:
   context:
     type: string
   scope:
-    enum: [root, org, project, personal]
+    enum: [root, org, project, personal, contact]  # task_scopes in ecosystem.yaml
   projects:
     type: object  # Only in root file
   tasks:

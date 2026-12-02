@@ -1,6 +1,6 @@
 # Ops status — core-skills: what is released, what is configured, what waits
 
-**Last verified: 2026-11-28 (release 1.99.0 / contract 53, CR-184 + CR-185 + CR-186: `README.md` **Version** 1.99.0, `ecosystem.yaml` 1.99.0 / 53, first `CHANGELOG.md` entry `[1.99.0]`. Alignment check: **7 aligned, 0 drifted** -- Marvin tracks 1.99.0 / 53 and the landing page serves build 2.0.28 against it. **Not re-checked today:** the hosts)**
+**Last verified: 2026-12-02 (release 1.99.1 / contract 53 unchanged, CR-188: `README.md` **Version** 1.99.1, `ecosystem.yaml` 1.99.1 / 53, first `CHANGELOG.md` entry `[1.99.1]`. Alignment check run: everything in this repo aligned; Marvin's CLAUDE.md and the live landing page still at 1.99.0 until the usual rebuild and tracking note. **Not re-checked today:** the hosts)**
 
 This is core-skills' own board: what is released, what is configured, what waits and on whom, for this product
 only. core-skills is a sibling product family, not a Deep Thought component; Deep Thought's cross-product board and
@@ -16,7 +16,7 @@ version rows in A, and any row the release closes or opens. Then re-stamp the "L
 
 | Item | State | Next step | Who | Since | Source |
 |---|---|---|---|---|---|
-| core-skills release | **1.99.0** (2026-11-28), contract **53** -- CR-184: a call card has no fixed count; every point carries the date of its material and open lists every task connected to the person. CR-185: `contact:` on a folder outside `_contacts/` names its contact (cards and person lookups follow it; `/ops check` `contacts`). CR-186: `aliases_within`, an alias that holds only under a path. One reader for both keys, `skills/ops-base/contact_names.py`. Before it: **1.98.1** (2026-11-27) -- CR-183: `/preparation` asks what the user must have decided. Before it: **1.98.0** -- CR-180 + CR-182: `_callcards/`, `_toread/`, `walk_skip` | -- | The maintainer | 2026-11-28 | [CHANGELOG](../../CHANGELOG.md) |
+| core-skills release | **1.99.1** (2026-12-02), contract **53** -- CR-188: `/tasks` lists and detects the `contact` scope CR-152 declared. Before it: **1.99.0** (2026-11-28) -- CR-184: a call card has no fixed count; every point carries the date of its material and open lists every task connected to the person. CR-185: `contact:` on a folder outside `_contacts/` names its contact (cards and person lookups follow it; `/ops check` `contacts`). CR-186: `aliases_within`, an alias that holds only under a path. One reader for both keys, `skills/ops-base/contact_names.py`. Before it: **1.98.1** (2026-11-27) -- CR-183: `/preparation` asks what the user must have decided. Before it: **1.98.0** -- CR-180 + CR-182: `_callcards/`, `_toread/`, `walk_skip` | -- | The maintainer | 2026-11-28 | [CHANGELOG](../../CHANGELOG.md) |
 
 | Ecosystem contract | `contract_version` **53** from 1.99.0 (CR-184 + CR-185 + CR-186: the `_callcards/` schema line without a fixed count, `contact:` in the card naming rule, `<folder>/_meta.yaml` at contact-meta v1.2; additive -- a reader at 52 ignores both keys). 52 was 1.98.0 (CR-180 + CR-182). The live landing page was last read at 49 and needs the usual rebuild and tracking note | Rebuild the landing page | The maintainer | 2026-11-28 | [`ecosystem.yaml`](../../ecosystem.yaml) |
 

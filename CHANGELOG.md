@@ -7,6 +7,18 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.1] - 2026-12-02
+
+**Contract 53 (unchanged).** A task ledger in a contact folder can be written with its scope.
+
+### Changed
+
+- **CR-188 -- `/tasks` knows the `contact` scope (completes CR-152).** CR-152 declared `contact` in
+  `task_scopes`, but `/tasks` still listed four scopes and derived the scope from path depth, which can
+  never give `contact`. The skill now lists all five in the contract's order, and a ledger under
+  `_contacts/<x>/`, or in a folder whose `_meta.yaml` declares `contact:` (CR-185), is `contact`; path
+  depth decides the other four as before. Docs only.
+
 ## [1.99.0] - 2026-11-28
 
 **Contract 53.** Who a card, a folder and a name are about: a call card follows its material, a folder

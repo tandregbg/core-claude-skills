@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.1** (2026-12-02) |
 | **Contract** | No schema change; `/tasks` catches up with `task_scopes` |
 | **Date** | 2026-12-02 |
 | **Area** | `skills/tasks/SKILL.md` (scope list, scope detection) |
