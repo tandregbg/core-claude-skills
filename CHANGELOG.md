@@ -7,6 +7,41 @@ Short form: implement generic -> private CR spec updated same session ->
 CHANGELOG/README/ecosystem bump -> alignment check -> commit -> push
 (pre-push guard scans added lines) -> webpage+Marvin on version change. -->
 
+## [1.99.6] - 2026-12-02
+
+**Contract 55 (unchanged).** Cleanup after the 2026-12-02 consistency review. No skill behaves
+differently; the `ecosystem.yaml` edits correct declarations to what already shipped.
+
+### Changed
+
+- **CR-193 -- argument-hints and a check for them.** `/inbox` offered `process` (now `route`), `/tasks`
+  offered `show` and lacked `list`/`cancel`, `/insights` offered `normalize` (now `migrate`), and `/outbox`
+  lacked `close --all-resolved` and `close --all`, which the skill documents and `/ops check` class 4
+  offers -- both are now declared in `ecosystem.yaml` too. `scripts/check-terms.py` gains an
+  argument-hint check: every word a hint offers as a subcommand is declared, and every declared
+  subcommand except `help` is offered (skills whose only subcommand is `help` take input and are not
+  checked). It fails on a stale hint, and the alignment script reports it.
+- **Versions.** `schemas.contact_meta` says 1.2 (it said 1.1 since 1.99.0); `schema_version` in
+  `ops-config/schema.md` and `base.yaml` follows `schemas.ops_config` (1.8), and the schema says nothing
+  reads it.
+- **`/transcript` insights template** at schema 3, with type `metric` and confidence `consensus`.
+- **Copied skip lists** in `/analytics`, `/insights`, `/preparation`, `/transcript` and `/ops` name the
+  `walk_skip` list instead of repeating it; extras a walk skipped before (`clones/`, `.git/`,
+  `node_modules/`, `.ephemeral/`) stay named.
+- **`/ops check` classes** written in order 1-12; class 11's sentence is whole again, with the CR-137
+  link-scope paragraph under it; the scoreboard example counts 12 classes.
+- **Reader/writer lists:** `<folder>/_tasks.yaml` adds `/outbox` as writer and `/preparation`, `/inbox`
+  as readers; `<folder>/_meta.yaml` adds `/transcript` and `/preparation` as readers.
+- **Removed skill names** in `/transcript` and the `update-skills` example are replaced by current ones.
+- **Proposals index:** CR-080 moved to Implemented (v1.88.0); "Highest implemented: CR-070" replaced by
+  a pointer to the CHANGELOG; CR-173 was used twice, both keep the number, and the second use
+  (v1.96.1) has its own row and a note.
+- **Public text:** downstream skill, repository and product names in live skill text, docs and one
+  test are replaced by generic descriptions; historical CR files are unchanged.
+- **`update-skills` step 3** links a `skills/*/` folder only if it has a `SKILL.md`, as `install` does.
+- **Tests:** the CR-180 inline-skip-list test is re-derived (a walk names `walk_skip`, and no copy
+  remains); the CR-135 prefix test uses an invented project name.
+
 ## [1.99.5] - 2026-12-02
 
 **Contract 55 (unchanged).** An organisation config skill is a fallback, and the text says so.

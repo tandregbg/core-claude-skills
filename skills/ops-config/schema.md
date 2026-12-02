@@ -12,7 +12,7 @@ This document defines the YAML schema for ops-config files.
 ## Root Properties
 
 ```yaml
-schema_version: "1.6"           # Required: Schema version
+schema_version: "1.8"           # Optional: the schema this file was written against; nothing reads it (schemas.ops_config in ecosystem.yaml is the contract)
 organization: string            # Required: Organization name
 profile: string                 # Optional (CR-123, v1.5): meeting (default) | podcast
 company:                        # Optional (CR-125, v1.6): the company profile, read by /company
@@ -1369,7 +1369,7 @@ swedish_chars: enum             # Override org swedish_chars policy
 ## Complete Example
 
 ```yaml
-schema_version: "1.1"
+schema_version: "1.8"
 organization: Acme
 language: per_claude_md
 swedish_chars: strict

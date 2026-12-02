@@ -130,11 +130,11 @@ class Attributes(unittest.TestCase):
             self.assertEqual(len(ta.validate({"verksamhet": "Odla"}, vocab)), 1)
 
     def test_short_project_name_matches_itself_not_as_a_prefix(self):
-        projects = {"ål": "Ål", "goa2026": "Goa 2026"}
+        projects = {"ål": "Ål", "beta2026": "Beta 2026"}
         self.assertEqual(ta.survey.match_project("Ål", projects), "Ål")
         self.assertIsNone(ta.survey.match_project("Å", projects))
-        self.assertIsNone(ta.survey.match_project("go", projects))
-        self.assertEqual(ta.survey.match_project("goa", projects), "Goa 2026")
+        self.assertIsNone(ta.survey.match_project("be", projects))
+        self.assertEqual(ta.survey.match_project("beta", projects), "Beta 2026")
 
     def test_ledger_mixing_old_and_new_entries(self):
         m = msgs("tasks:\n"

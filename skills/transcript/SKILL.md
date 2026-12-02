@@ -42,7 +42,7 @@ Template strings marked as `{strings.section.key}` are resolved at runtime.
 
 Before creating the summary, load any promoted **rules** from the `_insights.yaml` chain in scope:
 
-1. **Walk up from CWD** collecting `_insights.yaml` files at each level (max depth 6, skip `.archive/`, `.transcripts/`, `.handoff/`, `_callcards/`, `_toread/`, `clones/`).
+1. **Walk up from CWD** collecting `_insights.yaml` files at each level (max depth 6; skip the contract's `walk_skip` list (`skills/ops-base/walk_skip.py`), plus `clones/`).
 2. **Filter to rules:** entries where `confidence: rule` AND `status: active`. **`consensus` is never loaded** (CR-123): it is knowledge about a conversation (claims several guests made), not an instruction to this session. A value this step does not know is read as `hypothesis`, never as `rule`.
 3. **Cap to 20 entries** — if more, prefer highest `confirmation_count`, ties broken by most recent confirmation date.
 4. **Build a one-line-per-rule preamble** in the form `[type] summary`. Treat the preamble as additional standing instructions for this run.
@@ -367,7 +367,7 @@ If the project has domain-specific CHANGELOGs (consult CLAUDE.md), update the re
 
 ## Structured Extraction (for Domain Skills)
 
-When invoked by a domain skill (management-ops, marketing-ops, bravo-ops, project-ops), transcript can output structured data for further processing.
+When invoked by another skill (`/ops process`, or a skill built on ops-base), transcript can output structured data for further processing.
 
 ### Extraction Format
 
@@ -557,13 +557,13 @@ rationale: "Tim, reflecting on his role in the partner discussion"
 Schema version 2 (CR-013) adds the optional `confidence`, `confirmation_count`, `confirmations[]`, and `contradicted_by[]` fields. v1 readers ignore them. Schema version 3 (CR-123) adds `voice`, `independent_count`, `owner_count`, `confirmations[].voice`, `confirmations[].note`, `original_date` and `themes`, and the confidence `consensus`; full rules in the insights skill, "Insights schema 3".
 
 ```yaml
-version: 2
+version: 3
 last_updated: YYMMDD
 context: "contact_or_project_name"
 
 insights:
   - id: 1
-    type: decision        # decision | preference | learning | opportunity | pattern | quote
+    type: decision        # decision | preference | learning | opportunity | pattern | quote | metric
     date: YYMMDD
     summary: "One sentence"
     rationale: "One sentence why/context"
@@ -574,7 +574,7 @@ insights:
     status: active        # active | superseded | archived
     superseded_by: null
     # CR-013 lifecycle (all optional; default confidence: hypothesis)
-    confidence: hypothesis    # hypothesis | rule
+    confidence: hypothesis    # hypothesis | rule | consensus (CR-123; never loaded as a rule)
     confirmation_count: 1
     confirmations: []         # [{source, date}], populated on promotion
     contradicted_by: []       # [{source, date}], populated on demotion

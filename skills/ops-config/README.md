@@ -4,7 +4,7 @@ Base configuration system for the ops skills framework.
 
 ## Purpose
 
-Provides the **schema definition** and **base defaults** for ops configuration. Organization-specific configs live in their own skill directories (e.g. `acme-ops-config`, `bravo-ops-config`).
+Provides the **schema definition** and **base defaults** for ops configuration. Organization-specific configs live in the vault as `<vault>/<org>/_ops.yaml` (CR-011); a `*-ops-config` skill is only a fallback (CR-192).
 
 ## Config Resolution Order
 

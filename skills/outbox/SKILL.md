@@ -2,7 +2,7 @@
 name: outbox
 description: Lifecycle management for outgoing material in `_outbox/`. List pending items, close resolved ones into the relevant contact/project folder, and keep manifest, CHANGELOG, and tasks in sync. Use when an outbox item has been sent, replied to, or otherwise resolved -- and the central `_outbox/` should be cleaned up.
 user-invocable: true
-argument-hint: [list | status | close <folder-name> | close --all-sent | help]
+argument-hint: [list | status | close <folder-name> | close --all-sent | close --all-resolved | close --all | help]
 ---
 
 # Outbox Skill

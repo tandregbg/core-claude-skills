@@ -3,7 +3,7 @@
 
     python3 scripts/check-terms.py
 
-Two checks, each printing [OK] or [DRIFT] lines like check-ecosystem-alignment.sh:
+Checks, each printing [OK] or [DRIFT] lines like check-ecosystem-alignment.sh:
 
 1. Subcommands. Every declared subcommand of a user-invocable skill has a heading in
    that skill's `## Subcommands` section, and every heading there names a declared
@@ -11,7 +11,12 @@ Two checks, each printing [OK] or [DRIFT] lines like check-ecosystem-alignment.s
    /ops subcommands while the skill documented nine, and the landing page published the
    contract's list.
 
-2. Terms. No `avoid:` phrase from `terms:` appears in skill prose, the README or the
+2. Argument-hints (CR-193). The `argument-hint:` in each SKILL.md front matter is what the user
+   sees while typing the command. Every word it offers as a subcommand is declared, and every
+   declared subcommand except `help` is offered. A skill whose only subcommand is `help` takes
+   input, not subcommands, and its hint is not checked.
+
+3. Terms. No `avoid:` phrase from `terms:` appears in skill prose, the README or the
    skills comparison. Fenced code and inline code are skipped - a quoted identifier is not
    prose - and so are the CHANGELOG and docs/proposals/, which record history.
 
@@ -104,6 +109,81 @@ def check_subcommands(doc):
             print(f"[DRIFT] subcommands /{name}: " + "; ".join(parts))
         else:
             print(f"[OK] subcommands /{name}: {len(declared)} declared, all documented")
+    return drift
+
+
+def argument_hint(text):
+    """The `argument-hint:` value from a SKILL.md front matter, or None."""
+    m = re.match(r"---\n(.*?)\n---", text, re.S)
+    if not m:
+        return None
+    h = re.search(r"^argument-hint:\s*(.*)$", m.group(1), re.M)
+    return h.group(1).strip() if h else None
+
+
+def hint_alternatives(hint):
+    """The alternatives a hint offers, as word lists. Brackets nested inside the outer group are
+    arguments (`process <content>`, `triage [refresh|status]`) and are dropped; a complete
+    `<placeholder>` is an argument too. Free text (a comma, or more than three words) is input."""
+    kept, depth = [], 0
+    for ch in hint:
+        if ch in "[<":
+            depth += 1
+            if depth > 1:
+                continue
+        elif ch in "]>":
+            depth -= 1
+            if depth >= 1:
+                continue
+        elif depth > 1:
+            continue
+        kept.append(ch)
+    text = "".join(kept)
+    if "subcommand:" in text:
+        text = text.split("subcommand:", 1)[1]
+    alts = []
+    for alt in text.split("|"):
+        alt = re.sub(r"<[^<>]*>", " ", alt)
+        words = re.findall(r"[^\s\[\]<>]+", alt)
+        if not words or "," in alt or len(words) > 3:
+            continue
+        alts.append(words)
+    return alts
+
+
+def check_hints(doc):
+    drift = 0
+    for s in doc["skills"]["user_invocable"]:
+        name = s["name"]
+        declared = list(s.get("subcommands") or [])
+        known = declared + list((s.get("aliases") or {}).keys())
+        if set(declared) <= {"help"}:
+            continue
+        path = ROOT / "skills" / name / "SKILL.md"
+        hint = argument_hint(path.read_text(encoding="utf-8")) if path.exists() else None
+        if hint is None:
+            print(f"[DRIFT] argument-hint /{name}: none in SKILL.md front matter")
+            drift += 1
+            continue
+        offered, undeclared = set(), []
+        for words in hint_alternatives(hint):
+            match = max((k for k in known if words[:len(k.split())] == k.split()),
+                        key=lambda k: len(k.split()), default=None)
+            if match:
+                offered.add(match)
+            else:
+                undeclared.append(words[0])
+        missing = [d for d in declared if d != "help" and d not in offered]
+        if undeclared or missing:
+            drift += 1
+            parts = []
+            if undeclared:
+                parts.append("offered, not declared: " + ", ".join(undeclared))
+            if missing:
+                parts.append("declared, not offered: " + ", ".join(missing))
+            print(f"[DRIFT] argument-hint /{name}: " + "; ".join(parts))
+        else:
+            print(f"[OK] argument-hint /{name}: matches {len(declared)} declared")
     return drift
 
 
@@ -222,7 +302,7 @@ def check_view_literals():
 
 def main():
     doc = contract()
-    drift = (check_subcommands(doc) + check_terms(doc) + check_retired()
+    drift = (check_subcommands(doc) + check_hints(doc) + check_terms(doc) + check_retired()
              + check_view_literals())
     return 1 if drift else 0
 

@@ -2,7 +2,7 @@
 name: tasks
 description: Personal task tracking with history, source linking, and cross-project correlation. Tracks tasks from meetings, decisions, and manual input with automatic carry-forward.
 user-invocable: true
-argument-hint: [show|add|done|import|weekly|archive] [options]
+argument-hint: [list|add|done|cancel|import|weekly|archive|help] [options]
 ---
 
 # /tasks -- Personal Task Tracker
@@ -96,7 +96,7 @@ next_id: 2
   one of the ventures the vault declares in `_config/task-attributes.yaml`, **or absent**: a follow-up
   or a watch belongs to no business, so an absent venture is a valid answer and never a finding (keep
   *a venture*, *deliberately none* and *undecided* apart when migrating). `projekt` must match a row of
-  the portfolio table in `_INDEX-projekt.md`, by prefix (`goa` matches `Goa 2026`). `objekttyp` is written
+  the portfolio table in `_INDEX-projekt.md`, by prefix (`beta` matches `Beta 2026`). `objekttyp` is written
   only when the entry is **not** an Uppgift (Idé, Projekt, Löpande ansvar, KPI, Länk, Note/logg): such an
   entry is re-marked and moved, never deleted. `context:` narrows to the subject line. All three are
   validated where the entry is written: **before** appending, run `python3 task_attributes.py --validate '<json>' --root <folder>`

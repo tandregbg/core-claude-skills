@@ -1,6 +1,6 @@
 ---
 name: ops
-description: Process meeting content into structured documentation -- summaries, decision tracking, action propagation, file updates. Config-driven for any organization. Replaces project-ops, bravo-ops, management-ops, marketing-ops.
+description: Process meeting content into structured documentation -- summaries, decision tracking, action propagation, file updates. Config-driven for any organization.
 user-invocable: true
 argument-hint: [process <content> | prepare [type] | prepare --unattended [type] | apply <folder> [YYMMDD] | orient <folder> | check [<folder>] | status | project list | project new <name> | project close <name> | normalize <path> | help | meeting content, transcript, or standup notes]
 ---
@@ -212,7 +212,7 @@ When non-conforming, the Vault Health section expands. Examples:
 - Stray `_inbox/` at acme/_inbox -- contract requires exactly one at vault root. Move contents to <vault>/_inbox/ and remove.
 - Missing `_ops.yaml` in <vault>/acme/ -- folder declares `organization: Acme` but has no _ops.yaml. Drop one in or remove the organization declaration.
 - Config skill `~/.claude/skills/acme-ops-config/` installed; `<vault>/acme/_ops.yaml` exists, so the skill is a stale fallback that can drift from it (CR-192). Run `unlink ~/.claude/skills/acme-ops-config`.
-- Config skill `~/.claude/skills/bravo-ops-config/` installed; no `<vault>/bravo/_ops.yaml`, so it is the only config for Bravo. Copy its YAML into `<vault>/bravo/_ops.yaml`, then unlink it.
+- Config skill `~/.claude/skills/delta-ops-config/` installed; no `<vault>/delta/_ops.yaml`, so it is the only config for Delta. Copy its YAML into `<vault>/delta/_ops.yaml`, then unlink it.
 ```
 
 ---
@@ -1304,8 +1304,8 @@ brief only a person can fix; re-running the fetch does nothing.
 6. **Record movement** — the changelog's most recent entry. *When did anyone last write this project
    down*, not *when was a file touched*.
 
-**It is `/bod` for a coordination project**, and the parallel is deliberate: both read state before work
-begins and neither writes. The expensive mistake is not doing the wrong work — it is doing the right
+**It is a day-start read for a coordination project**, the counterpart of a code project's day-start
+skill, and the parallel is deliberate: both read state before work begins and neither writes. The expensive mistake is not doing the wrong work — it is doing the right
 work against a picture that was true yesterday.
 
 A folder with no `post_processing` block still gets blocks 1, 5 and 6.
@@ -1542,7 +1542,7 @@ To fix the files: edit manually or re-run /ops on the source transcripts.
 
 ### `check` -- Vault-wide closure/staleness audit (CR-019; was `sweep`)
 
-**Trigger:** `/ops check` with no folder, or `/ops check --vault <scope>` for a subtree (default scope: vault root; depth 6; skip `.archive/`, `.transcripts/`, `.handoff/`, `_callcards/`, `_toread/`, `clones/`, `node_modules/`, `.ephemeral/`)
+**Trigger:** `/ops check` with no folder, or `/ops check --vault <scope>` for a subtree (default scope: vault root; depth 6; skip the contract's `walk_skip` list (`skills/ops-base/walk_skip.py`), plus `clones/`, `node_modules/` and `.ephemeral/`)
 
 Skills append reliably but never reconcile: indexes lag, ledgers rot, migrations leave live-looking corpses, sent outbox items never get archived. Bookkeeping follows attention, not structure -- so nothing catches the abandoned lane until a human stumbles on it. `/ops check` is the missing sweeper: one read-only pass that detects the closure-debt classes and **offers** fixes (report-only by default; every fix is confirmed, never automatic).
 
@@ -1586,7 +1586,16 @@ declared form** (report the item, the word, and the closest declared form from
 8. **Contract alignment & repo privacy (CR-023/CR-029)** -- if `workflows.sweep.alignment_check.command` and/or `workflows.sweep.privacy_scan.command` are configured (maintainer machines only; **absent → skip silently**): run each command (read-only by construction) and parse its `[OK]`/`[DRIFT]`/`[FINDING]`/`[SKIP]` verdict lines. The privacy scan watches the whole public-repo tree continuously — denylist identifiers, secret patterns, and name-like tokens missing from the invented-examples allowlist — so a leak that somehow lands is caught within a week, not at the next audit. Report each `[DRIFT]` component with expected-vs-actual version and a pointer to the update runbook (documented in the alignment script's header). **`[SKIP]` is reported as *unverified*, not clean** -- an unreachable component (e.g. a stale mount) is itself a finding, and has previously hidden six releases of drift. Never auto-applies fixes: cross-repo version references and live deploys are human-confirmed changes. The alignment command stays the single source of truth for the component list; the sweep is the scheduled reader that guarantees its output is actually seen.
 9. **Structure conformance (CR-025)** -- enforce the CR-010 single-inbox/outbox rule with a **fuzzy matcher**, because reality drifts through variants that exact-name checks miss: scan for directories matching `_inbox`, `_outbox`, `.inbox`, `.outbox`, any `*inbox*`/`*outbox*`, and localized forms (`inkorg*`/`utkorg*`), case-insensitive. Everything except the vault-root `_inbox/` + `_outbox/` pair is a finding -- **including empty scaffolds** (they re-seed the habit). Paths in `workflows.sweep.structure_exemptions` are skipped with a one-line `(exempt: <path> -- <reason>)` note: deliberate exceptions are recorded once and respected. Offered fixes (never auto-applied): merge pending items into the central folder *via the normal `/inbox`/`/outbox` flows* so manifests and indexes stay true; archive already-resolved material to its destination folder; delete empty scaffolds; or add a `structure_exemptions` entry if the exception is deliberate. Rationale worth repeating in the report: a second outbox means the central pending list lies.
 
+10. **Unregistered project (CR-086)** -- a folder carrying an `_ops.yaml` but **no row in any register declared under `registry:`** is a finding, with the proposed row as the offered fix. This is what catches a project created before `/ops project new` existed, or created by hand after it. Registers are resolved through the normal config chain, so both a vault-root portfolio and a per-organisation index count; **a vault that declares no register skips this check silently** rather than reporting every project. Never auto-applies: a hand-written register carries judgement columns (role, sponsor, mode) the sweep cannot fill, and a row proposed with those blank is the point -- it shows what is missing instead of inventing it.
+
 11. **Hygiene (CR-122)** -- the folder check's `hygiene_check.py` run over the whole scope: link targets,
+re-dumped YAML, task ledgers outside their enums, unknown profiles, theme consistency, and (CR-128) raw
+files in `.transcripts/` archived by a client (`written_by:`) with an empty `summary` for more than 14 days
+("archived, never filed", with the inbox item each points to), and (CR-150) a team-facing file counting work
+per person -- a people-by-counts table, or a line pairing a person with a count of issues, pull requests,
+commits or lines -- naming the file and the line and **never the figure**, with the declared
+`metrics_document:` exempt and a name beside an item never a finding. Report only.
+
     **Link scope and classes (CR-137).** Every `.md` file is link-checked, not only dated files,
     `README.md` and `CHANGELOG.md` -- that pattern skipped 53% of one vault's `ops/` tree, including
     every standards document and every rolling plan, because it selects files born with a date and
@@ -1602,20 +1611,12 @@ declared form** (report the item, the word, and the closest declared form from
     private material from an owner's own notes are normal and are counted once per run as an advisory
     line, never per link. `.transcripts/` is deliberately not in the sealed tier: a summary naming the
     raw file it was built from is the vault's own provenance convention.
-re-dumped YAML, task ledgers outside their enums, unknown profiles, theme consistency, and (CR-128) raw
-files in `.transcripts/` archived by a client (`written_by:`) with an empty `summary` for more than 14 days
-("archived, never filed", with the inbox item each points to), and (CR-150) a team-facing file counting work
-per person -- a people-by-counts table, or a line pairing a person with a count of issues, pull requests,
-commits or lines -- naming the file and the line and **never the figure**, with the declared
-`metrics_document:` exempt and a name beside an item never a finding. Report only.
 
 12. **Company profiles (CR-125)** -- `company_tool.py check <vault> --copies` over the whole vault: stale
 facets, schema errors in `sources.yaml` and `brands.yaml`, locked facets without sources, credential-looking
 values, profile files outside `_company/`. Report only.
 
-10. **Unregistered project (CR-086)** -- a folder carrying an `_ops.yaml` but **no row in any register declared under `registry:`** is a finding, with the proposed row as the offered fix. This is what catches a project created before `/ops project new` existed, or created by hand after it. Registers are resolved through the normal config chain, so both a vault-root portfolio and a per-organisation index count; **a vault that declares no register skips this check silently** rather than reporting every project. Never auto-applies: a hand-written register carries judgement columns (role, sponsor, mode) the sweep cannot fill, and a row proposed with those blank is the point -- it shows what is missing instead of inventing it.
-
-**Output:** one report grouped by class, each finding with its offered fix as a command or concrete action. End with a one-line scoreboard (`9 classes: 5 clean, 3 with findings (14 items), 1 skipped`) so repeat runs are comparable. Young folders are exempt via the age thresholds -- a fresh project reports nothing.
+**Output:** one report grouped by class, each finding with its offered fix as a command or concrete action. End with a one-line scoreboard (`12 classes: 8 clean, 3 with findings (14 items), 1 skipped`) so repeat runs are comparable. Young folders are exempt via the age thresholds -- a fresh project reports nothing.
 
 **Wiring:** suitable for a weekly scheduled run that drops its report into `_inbox/` as a triage item (closing the loop through the existing daily-triage habit). The sweep itself never mutates content.
 
@@ -1832,7 +1833,7 @@ When `/ops` and `/transcript` both apply, prefer `/ops` -- it is a superset of `
 
 Before parsing the input, load any promoted **rules** from the `_insights.yaml` chain in scope:
 
-1. **Walk up from CWD** collecting `_insights.yaml` files at each level (max depth 6, skip `.archive/`, `.handoff/`, `_callcards/`, `_toread/`, `clones/`).
+1. **Walk up from CWD** collecting `_insights.yaml` files at each level (max depth 6; skip the contract's `walk_skip` list (`skills/ops-base/walk_skip.py`), plus `clones/`).
 2. **Filter to rules:** entries where `confidence: rule` AND `status: active`. **`consensus` is never loaded** (CR-123): it records what independent voices said, not how this session should work. An unknown confidence is read as `hypothesis`, never `rule`.
 3. **Cap to 20 entries** — if more, prefer highest `confirmation_count`, ties broken by most recent confirmation date.
 4. **Build a one-line-per-rule preamble** in the form `[type] summary` and treat it as additional standing instructions for this run. For example:

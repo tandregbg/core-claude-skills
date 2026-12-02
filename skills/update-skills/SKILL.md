@@ -25,8 +25,8 @@ This table identifies repos and their remote URLs. Local paths are discovered dy
 |------|--------|-------|
 | `core-skills` | `https://github.com/your-username/core-claude-skills.git` | `ssh://git@nas.local//srv/git/core-skills.git` |
 | `acme-skills` | `https://github.com/acme-org/acme-claude-skills.git` | `ssh://git@nas.local//srv/git/acme-skills.git` |
-| `bravo-skills` | `https://github.com/bravo-org/bravo-skills.git` | `ssh://git@nas.local//srv/git/bravo-skills.git` |
-| `generic-design-system-kit` | `https://github.com/bravo-org/generic-design-system-kit.git` | -- |
+| `example-skills` | `https://github.com/example-org/example-skills.git` | `ssh://git@nas.local//srv/git/example-skills.git` |
+| `generic-design-system-kit` | `https://github.com/example-org/generic-design-system-kit.git` | -- |
 
 ---
 
@@ -89,8 +89,8 @@ git -C <repo-path> merge-base --is-ancestor HEAD <remote>/<branch>
    c. Fetch all remotes
    d. Apply version safety logic (see above)
    e. Pull if safe
-3. **Scan for new skills** -- after pulling, compare `skills/*/` directories in each repo against existing symlinks in `~/.claude/skills/`
-4. **Create symlinks for new skills** -- for each skill directory that has no corresponding symlink:
+3. **Scan for new skills** -- after pulling, compare `skills/*/` directories in each repo against existing symlinks in `~/.claude/skills/`. Only a directory containing a skill definition file (any casing of `SKILL.md`) is a skill, as in `install`; a folder without one (shared modules, fixtures) is never linked (CR-193)
+4. **Create symlinks for new skills** -- for each such skill directory that has no corresponding symlink:
    - Show the user what will be created: `~/.claude/skills/<name> -> <repo-path>/skills/<name>`
    - Create the symlink: `ln -s <repo-path>/skills/<name> ~/.claude/skills/<name>`
 5. **Report summary:**
@@ -139,15 +139,15 @@ git -C <repo-path> merge-base --is-ancestor HEAD <remote>/<branch>
    Remotes:
      origin: https://github.com/your-username/core-claude-skills.git
      local:  ssh://git@nas.local//srv/git/core-skills.git
-   Skills: ops-base, ops-config, transcript, management-ops, marketing-ops,
-           project-ops, bravo-ops, cr, update-skills
+   Skills: ops-base, ops-config, ops, transcript, inbox, outbox, tasks,
+           insights, update-skills
 
    ### generic-design-system-kit
    Path: <discovered-path>/generic-design-system-kit
    Branch: main @ d4e5f6g "Latest commit message"
    Tree: clean
    Remotes:
-     origin: https://github.com/bravo-org/generic-design-system-kit.git
+     origin: https://github.com/example-org/generic-design-system-kit.git
    Skills: brand-design-system, brand-webapp-structure
 
    ### Symlinks (10 active)

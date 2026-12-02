@@ -71,7 +71,7 @@ All domain skills inherit from `ops-base`:
 - **Purpose:** Unified meeting and operations processing
 - **Output:** Configurable -- the summary only (default), or up to 5 files (summary, CHANGELOG, README, task-priority-matrix, meetings/README), plus optional post-processing (task import to `_tasks.yaml`), plus `_insights.yaml` (knowledge extraction)
 - **Config-driven:** Summary sections, status terms, domain additions, action propagation, agenda management, post-processing, knowledge extraction, verticals all controlled by config
-- **Replaces:** project-ops, bravo-ops, management-ops, marketing-ops
+- **Replaces:** the earlier per-domain meeting skills, one per organisation or meeting type
 - **Operations:** `/ops process <content>` (the default -- `/ops <content>` does the same), `/ops prepare [type]` (writes the agenda; `--unattended` for a scheduled run where `meetings:` declares it, CR-179), `/ops apply <folder> [YYMMDD]` (CR-179 -- writes the ledger changes an unattended run proposed, on confirmation), `/ops orient <folder>` (CR-061, was `brief` -- read-only: where a project stands before work resumes), `/ops check <folder>` (CR-018, was `lint` -- find where a meeting series' format forked), `/ops check` (CR-019/023/025, was `sweep` -- read-only closure/staleness audit across nine debt classes; `--vault <scope>` for a subtree), `/ops project list` (was `projects`), `/ops project new <name>`, `/ops normalize <path>` (CR-007 -- restore Swedish characters; `--names` applies the people roster, CR-017; `--filenames` fixes slug drift, CR-021), `/ops status` (includes each project's resolved config), `/ops help`
 - **Use when:** Any meeting type -- standups, management meetings, marketing reviews, business syncs. The default choice -- use `/transcript` only when you explicitly don't want config machinery.
 
@@ -120,7 +120,7 @@ All domain skills inherit from `ops-base`:
 
 - **Purpose:** Lifecycle management for outgoing material staged in `<vault>/_outbox/`
 - **Output:** No new files -- moves outbox folders into `_contacts/<contact>/YYMMDD-<theme>/` and updates manifest, CHANGELOG, `_tasks.yaml`
-- **Operations:** `list` / `status` (default -- classifies items as PENDING / RESOLUTION-READY / DRAFT / WITHOUT MANIFEST), `close <folder>` (was `archive` -- move + update references), `close --all-sent` (CR-019 -- close every sent item in one batch, selection confirmed up front), `help`
+- **Operations:** `list` / `status` (default -- classifies items as PENDING / RESOLUTION-READY / DRAFT / WITHOUT MANIFEST), `close <folder>` (was `archive` -- move + update references), `close --all-sent` (CR-019 -- close every sent item in one batch, selection confirmed up front), `close --all-resolved` (CR-103 -- withdrawn and superseded items in one pass), `close --all` (both batches), `help`
 - **Special:** Reads `_manifest.md` as canonical state file -- an item is "resolution-ready" when `Status: skickad ...` AND all `Svar förväntas på` are checked AND `Utfall` is populated. Strips the contact-name prefix from the folder name when closing (it's redundant inside the contact's own folder). Multi-contact fan-out (ambassador-style) prompts the user for duplicate-vs-shared-archive strategy. Never auto-completes tasks. Searches vault for stray references to the old path and rewrites them.
 - **Use when:** An outbox item has been sent, replied to, and resolved -- and the central `_outbox/` should be cleaned up. Or use `list` to audit what's pending.
 
@@ -271,7 +271,7 @@ A typical workday using the skill ecosystem. All steps are optional -- use what 
 |------|-------|-------------|
 | 3a | `/ops process [transcript]` | Org meetings (standups, syncs, reviews) -- full processing with config-driven file updates |
 | 3b | `/transcript [transcript]` | Personal calls, ad-hoc recordings -- the summary without config |
-| 3c | `/engagement-ops [content]` | Consulting engagements -- phase-aware documentation (bravo-skills) |
+| 3c | A downstream engagement skill (separate repository) | Consulting engagements -- phase-aware documentation |
 | 4 | Accept task import (offered by 3a/3b) | Tasks flow into `_tasks.yaml` and show up in `/tasks list` |
 
 ### Throughout the day
@@ -281,7 +281,7 @@ A typical workday using the skill ecosystem. All steps are optional -- use what 
 | `/tasks list` | Check what needs doing |
 | `/tasks done N` | Mark completed items |
 | `/tasks add "description"` | Capture ad-hoc tasks |
-| `/cr create "title"` | Track a change request (bravo-skills) |
+| A downstream change-request skill (separate repository) | Track a change request |
 
 ### Connections that happen automatically
 

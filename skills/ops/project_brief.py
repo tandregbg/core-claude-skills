@@ -7,7 +7,8 @@ Read-only. Writes nothing, fetches nothing, judges nothing. Everything below is
 already machine-readable -- the gap was that nothing read it together, so every
 session rebuilt the same picture by hand and lost the parts nobody wrote down.
 
-`/bod` for a coordination project. Both exist because the expensive mistake is not
+A day-start read for a coordination project, the counterpart of a code project's
+day-start skill. Both exist because the expensive mistake is not
 doing the wrong work; it is doing the right work against yesterday's picture.
 """
 import argparse, os, datetime, json, re, sys

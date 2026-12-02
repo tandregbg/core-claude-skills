@@ -174,11 +174,15 @@ class ProseTest(unittest.TestCase):
         self.assertIn("Is it going to leave the vault?", text)
         self.assertIn("`_toread/`", text)
 
-    def test_inline_skip_lists_carry_both(self):
+    def test_walks_name_the_list_instead_of_copying_it(self):
+        # CR-193 re-derives this: the copies once had to carry both surfaces; now there are no
+        # copies, and a walk names `walk_skip`, which carries them.
         for rel in ("skills/insights/SKILL.md", "skills/transcript/SKILL.md",
-                    "skills/ops/SKILL.md", "skills/analytics/SKILL.md"):
+                    "skills/ops/SKILL.md", "skills/analytics/SKILL.md",
+                    "skills/preparation/SKILL.md"):
             text = self.read(rel)
-            self.assertIn("`_callcards/`, `_toread/`", text, rel)
+            self.assertIn("`walk_skip` list (`skills/ops-base/walk_skip.py`)", text, rel)
+            self.assertNotIn("`_callcards/`, `_toread/`", text, rel)
 
 
 if __name__ == "__main__":

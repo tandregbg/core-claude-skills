@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** (2026-12-02) |
+| **Status** | **Implemented v1.99.6** (2026-12-02) |
 | **Contract** | `ecosystem.yaml` reader/writer lists and `schemas.contact_meta`; no behaviour change |
 | **Date** | 2026-12-02 |
 | **Area** | argument-hints, `scripts/check-terms.py`, `ecosystem.yaml`, `skills/transcript`, skip lists, `/ops check` order, proposals index, public text |

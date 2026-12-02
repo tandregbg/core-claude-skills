@@ -2,7 +2,7 @@
 
 **Version:** 1.1.1
 
-Unified meeting and operations processing, driven by organization config. Replaces the previous per-domain skills (`project-ops`, `bravo-ops`, `management-ops`, `marketing-ops`).
+Unified meeting and operations processing, driven by organization config. Replaces the earlier per-domain meeting skills, one per organisation or meeting type.
 
 ## Usage
 
@@ -19,9 +19,9 @@ Unified meeting and operations processing, driven by organization config. Replac
 
 | Context | Config source | Key behaviours |
 |---------|---------------|----------------|
-| Bravo veckosynk | `bravo-ops-config/bravo.yaml` | Swedish output, action propagation to ALEX.md/HANK.md, agenda management |
-| Acme management | `acme-ops-config/acme.yaml` | Board Relevance, Risk Assessment, Strategic Alignment sections |
-| Acme marketing | `acme-ops-config/acme.yaml` | Performance Metrics, Campaign Performance sections |
+| Bravo veckosynk | `<vault>/bravo/_ops.yaml` | Swedish output, action propagation to ALEX.md/HANK.md, agenda management |
+| Acme management | `<vault>/acme/_ops.yaml` | Board Relevance, Risk Assessment, Strategic Alignment sections |
+| Acme marketing | `<vault>/acme/_ops.yaml` | Performance Metrics, Campaign Performance sections |
 | Project dev standup | `.claude/ops-config.yaml` (project-level) | 8-section standup format, 5-file update, issue IDs |
 | No config | `ops-config/base.yaml` | Summary + CHANGELOG, TWO-TIER format, match input language |
 
@@ -120,7 +120,7 @@ with their age. Config keys: `ops-config/schema.md`, *Carry-forward card layout 
 
 ## Setting up for project standups
 
-To use `/ops` for development standups (replacing `/project-ops`), add a `.claude/ops-config.yaml` to the project root:
+To use `/ops` for development standups (the earlier per-project standup skill is retired), add a `.claude/ops-config.yaml` to the project root:
 
 ```yaml
 summary_sections:

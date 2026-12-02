@@ -28,8 +28,8 @@ The skill maintains a sources table for repo identity and remote URLs. Local pat
 |------|-----------------|-------------|
 | `core-skills` | `https://github.com/your-username/core-claude-skills.git` | `ssh://git@nas.local//srv/git/core-skills.git` |
 | `acme-skills` | `https://github.com/acme-org/acme-claude-skills.git` | `ssh://git@nas.local//srv/git/acme-skills.git` |
-| `bravo-skills` | `https://github.com/bravo-org/bravo-skills.git` | `ssh://git@nas.local//srv/git/bravo-skills.git` |
-| `generic-design-system-kit` | `https://github.com/bravo-org/generic-design-system-kit.git` | -- |
+| `example-skills` | `https://github.com/example-org/example-skills.git` | `ssh://git@nas.local//srv/git/example-skills.git` |
+| `generic-design-system-kit` | `https://github.com/example-org/generic-design-system-kit.git` | -- |
 
 Additional repos are discovered automatically by scanning symlinks in `~/.claude/skills/`.
 

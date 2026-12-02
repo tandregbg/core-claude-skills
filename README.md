@@ -1,6 +1,6 @@
 # core-skills
 
-**Version:** 1.99.5
+**Version:** 1.99.6
 
 **[core-skills.doable.services](https://core-skills.doable.services)** — what it is, how a day fits together, install guide and FAQ.
 
@@ -280,7 +280,7 @@ core-skills (this repo)
   handoff (standalone -- frozen documents in .handoff/, read by nothing)
 ```
 
-`/ops` is config-driven: behaviour changes based on config (`bravo-ops-config`, `acme-ops-config`, etc.) and project-level overrides. Organization configs live in separate repos.
+`/ops` is config-driven: behaviour changes based on config (`<vault>/<org>/_ops.yaml`, `_config/base.yaml`) and project-level overrides. Organization configs live in the vault (CR-011).
 
 ---
 

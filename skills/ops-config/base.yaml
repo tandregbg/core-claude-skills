@@ -1,8 +1,8 @@
 # ops-config base defaults
-# Schema version: 1.3
+# Schema version: 1.8 (schemas.ops_config in ecosystem.yaml)
 # These values are used when no org-specific or project-level config exists
 
-schema_version: "1.3"
+schema_version: "1.8"
 organization: Generic
 language: input  # Match transcript language by default
 

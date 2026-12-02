@@ -438,7 +438,7 @@
 # Bumps are additive — clients on contract_version 1 ignore the new block;
 # clients on version 2 or later get the structured vault-file declarations.
 contract_version: 55
-core_skills_version: "1.99.5"
+core_skills_version: "1.99.6"
 
 # --- Schema versions ---
 # insights schema 2 (CR-013): adds optional `confidence` (hypothesis|rule),
@@ -463,7 +463,7 @@ core_skills_version: "1.99.5"
 # tasks: optional `verksamhet`, `projekt`, `objekttyp` (CR-135); still schema 2.
 schemas:
   ops_config: "1.8"
-  contact_meta: "1.1"
+  contact_meta: "1.2"
   tasks: 2
   insights: 3
 
@@ -738,7 +738,7 @@ skills:
     - name: outbox
       description: "Lifecycle management for `_outbox/` items — list pending, close resolved ones into their contact or project folder."
       badge: Utility
-      subcommands: [list, status, close, close --all-sent, help]
+      subcommands: [list, status, close, close --all-sent, close --all-resolved, close --all, help]
     - name: tasks
       description: "Personal task tracker with cross-project correlation."
       badge: Tracking
@@ -870,7 +870,7 @@ vault_conventions:
       purpose: "Personal working tasks — SOURCE OF TRUTH (CR-035, supersedes CR-022 in part). Standard v2 task schema plus triage_id (preserves the {id} token used by external sync). task: states what is to be done and nothing else; history, references and reasoning go in notes:"
       schema: "tasks v2"
       writers: ["user (manual)", "import from _inbox/_capture.md", "a dashboard may append a captured task and mark one finished — those two fields only"]
-      readers: ["/ops", "marvin", "external sync (todoist-task-pipeline)"]
+      readers: ["/ops", "marvin", "external sync (a task-manager pipeline)"]
       lifecycle: "append; status pending -> completed (see task_statuses); completed items archived to .archive/"
 
     - path: "_inbox/_inbox.yaml"
@@ -1118,8 +1118,8 @@ vault_conventions:
     - path: "<folder>/_tasks.yaml"
       purpose: "Per-folder open tasks (v2 distributed)"
       schema: "tasks v2"
-      writers: ["/tasks", "/transcript", "/ops"]
-      readers: ["/tasks", "marvin"]
+      writers: ["/tasks", "/transcript", "/ops", "/outbox"]
+      readers: ["/tasks", "/preparation", "/inbox", "marvin"]
       lifecycle: "live; tasks added/completed/archived in place. MAY BE ABSENT BY DECLARATION (CR-040): see workflows.task_ledger — absence is then deliberate, and the work is tracked in the declared external system"
 
     - path: "<org>/_company/"
@@ -1158,7 +1158,7 @@ vault_conventions:
       purpose: "Folder metadata (esp. _contacts/<name>/ classification). A contact may declare aliases that hold only under a path (`aliases_within`, CR-186); a folder outside _contacts/ may name the contact it is about (`contact:`, CR-185). Read through skills/ops-base/contact_names.py"
       schema: "contact-meta v1.2"
       writers: ["user (manual)", "/ops"]
-      readers: ["/ops", "/insights", "/analytics"]
+      readers: ["/ops", "/insights", "/analytics", "/transcript", "/preparation"]
       lifecycle: "stable"
 
     - path: "<folder>/_summary.yaml"

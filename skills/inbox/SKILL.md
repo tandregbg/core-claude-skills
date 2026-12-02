@@ -2,7 +2,7 @@
 name: inbox
 description: Universal entry point for unstructured content. Classifies, stores in _inbox/, and hands off to the appropriate downstream skill.
 user-invocable: true
-argument-hint: [content, file path, or subcommand: status|process [id|all]|triage [refresh|status]|survey|help]
+argument-hint: [content, file path, or subcommand: status|route [id|all]|triage [refresh|status]|survey|help]
 ---
 
 # Inbox Skill
